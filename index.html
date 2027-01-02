@@ -1381,8 +1381,8 @@
          dEls.s1VolWrap.classList.remove('auto-box');
          dEls.s1Vol.readOnly = false;
        } else {
-         // 目標量から・瓶の本数から：原酒1の量入力欄は常に表示し、必要量は結果欄に並べて表示
-         dEls.s1VolField.classList.remove('hidden');
+         // 目標量から・瓶の本数から：原酒1の量入力欄は非表示にし、必要量は結果欄に並べて表示
+         dEls.s1VolField.classList.add('hidden');
          dEls.s1VolWrap.classList.remove('auto-box');
          dEls.s1Vol.readOnly = false;
        }
@@ -1400,14 +1400,15 @@
              '</div>' +
              '<button type="button" class="btn-remove" data-remove-id="' + src.id + '">削除</button>' +
            '</div>' +
-           '<div class="grid-2">' +
+           '<div class="' + (isReverse ? '' : 'grid-2') + '">' +
+             (isReverse ? '' :
              '<div>' +
                '<label class="field-label">量（空欄なら自動計算）</label>' +
                '<div class="input-wrap">' +
-                 '<input type="number" inputmode="decimal" step="any" min="0" value="' + src.vol + '" placeholder="' + (isReverse ? '未入力で逆算' : '0') + '" data-id="' + src.id + '" data-field="vol" />' +
+                 '<input type="number" inputmode="decimal" step="any" min="0" value="' + src.vol + '" placeholder="0" data-id="' + src.id + '" data-field="vol" />' +
                  '<span class="unit-tag">' + unit + '</span>' +
                '</div>' +
-             '</div>' +
+             '</div>') +
              '<div>' +
                '<label class="field-label">度数</label>' +
                '<div class="input-wrap">' +
