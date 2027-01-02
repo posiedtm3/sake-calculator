@@ -1,2149 +1,1873 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
- <meta charset="UTF-8" />
- <meta name="viewport" content="width=device-width, initial-scale=1.0" />
- <title>焼酎 加水・ブレンド・蒸留 双方向計算ツール</title>
- <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%231f2933'/%3E%3Cpath d='M90 28 C90 28 42 88 42 118 C42 144.5 63.5 164 90 164 C116.5 164 138 144.5 138 118 C138 88 90 28 90 28 Z' fill='%23ffffff'/%3E%3C/svg%3E" />
- <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%231f2933'/%3E%3Cpath d='M90 28 C90 28 42 88 42 118 C42 144.5 63.5 164 90 164 C116.5 164 138 144.5 138 118 C138 88 90 28 90 28 Z' fill='%23ffffff'/%3E%3C/svg%3E" />
- <style>
-   :root {
-     --bg: #f5f6f7;
-     --card: #ffffff;
-     --accent: #1f2933;
-     --accent-hover: #111827;
-     --ink: #16181a;
-     --muted: #5c6268;
-     --line: #d8dde2;
-     --soft: #eef1f4;
-     --auto-bg: #f0f4f8;
-     --auto-border: #9fb3c8;
-     --danger-bg: #fef2f2;
-     --danger-border: #fecaca;
-     --danger-ink: #991b1b;
-   }
-
-   * {
-     box-sizing: border-box;
-     -webkit-tap-highlight-color: transparent;
-   }
-
-   body {
-     margin: 0;
-     padding: 12px 12px 40px;
-     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI", sans-serif;
-     background-color: var(--bg);
-     color: var(--ink);
-     line-height: 1.5;
-     overflow-x: hidden;
-   }
-
-   .app {
-     max-width: 500px;
-     margin: 0 auto;
-     width: 100%;
-   }
-
-   /* ヘッダー */
-   .header {
-     display: flex;
-     align-items: center;
-     justify-content: space-between;
-     margin-bottom: 14px;
-     padding: 4px 2px 0;
-   }
-
-   .header h1 {
-     margin: 0;
-     font-size: 1.2rem;
-     font-weight: 700;
-     letter-spacing: -0.01em;
-     color: var(--ink);
-   }
-
-   .header p {
-     margin: 2px 0 0;
-     font-size: 0.78rem;
-     color: var(--muted);
-   }
-
-   .header-icon {
-     width: 38px;
-     height: 38px;
-     border-radius: 10px;
-     background: var(--accent);
-     color: #ffffff;
-     display: flex;
-     align-items: center;
-     justify-content: center;
-     flex-shrink: 0;
-   }
-
-   /* 大タブ */
-   .main-tabs {
-     display: grid;
-     grid-template-columns: 1fr 1fr;
-     gap: 6px;
-     background: var(--soft);
-     padding: 4px;
-     border-radius: 12px;
-     margin-bottom: 14px;
-   }
-
-   .main-tab-btn {
-     border: 0;
-     background: transparent;
-     color: var(--muted);
-     font-size: 0.92rem;
-     font-weight: 700;
-     padding: 10px 8px;
-     border-radius: 9px;
-     cursor: pointer;
-     transition: background 0.15s ease, color 0.15s ease;
-   }
-
-   .main-tab-btn.active {
-     background: var(--accent);
-     color: #ffffff;
-   }
-
-   /* カード本体 */
-   .card {
-     background: var(--card);
-     border: 1px solid var(--line);
-     border-radius: 14px;
-     overflow: hidden;
-     margin-bottom: 14px;
-   }
-
-   /* サブタブ */
-   .sub-tabs {
-     display: grid;
-     grid-template-columns: repeat(3, 1fr);
-     gap: 6px;
-     background: #f9fafb;
-     border-bottom: 1px solid var(--line);
-     padding: 8px;
-   }
-
-   .sub-tab-btn {
-     border: 1px solid transparent;
-     background: transparent;
-     color: var(--muted);
-     font-size: 0.78rem;
-     font-weight: 600;
-     padding: 9px 4px;
-     border-radius: 8px;
-     cursor: pointer;
-     line-height: 1.25;
-     transition: all 0.15s ease;
-   }
-
-   .sub-tab-btn.active {
-     background: var(--accent);
-     color: #ffffff;
-   }
-
-   .card-body {
-     padding: 16px;
-   }
-
-   .desc {
-     margin: 0 0 14px;
-     padding: 9px 11px;
-     background: var(--soft);
-     border: 1px solid var(--line);
-     border-radius: 8px;
-     font-size: 0.78rem;
-     color: var(--muted);
-   }
-
-   /* フォーム要素 */
-   .unit-bar {
-     display: flex;
-     justify-content: flex-end;
-     align-items: center;
-     gap: 8px;
-     margin-bottom: 12px;
-   }
-
-   .unit-bar label {
-     margin: 0;
-     font-size: 0.78rem;
-     font-weight: 600;
-     color: var(--muted);
-   }
-
-   .unit-select {
-     border: 1px solid var(--line);
-     background: var(--soft);
-     color: var(--ink);
-     border-radius: 8px;
-     padding: 6px 10px;
-     font-size: 16px; /* iOSズーム防止 */
-     font-weight: 600;
-     outline: none;
-     cursor: pointer;
-   }
-
-   .grid-2 {
-     display: grid;
-     grid-template-columns: 1fr 1fr;
-     gap: 10px;
-   }
-
-   .field {
-     margin-bottom: 12px;
-   }
-
-   .field:last-child {
-     margin-bottom: 0;
-   }
-
-   label.field-label {
-     display: block;
-     font-size: 0.78rem;
-     font-weight: 600;
-     color: var(--muted);
-     margin-bottom: 4px;
-   }
-
-   .label-row {
-     display: flex;
-     align-items: center;
-     justify-content: space-between;
-     margin-bottom: 4px;
-     gap: 4px;
-   }
-
-   .label-row label {
-     font-size: 0.78rem;
-     font-weight: 600;
-     color: var(--muted);
-     margin: 0;
-   }
-
-   .input-wrap {
-     display: flex;
-     align-items: center;
-     border: 1px solid var(--line);
-     border-radius: 10px;
-     background: #ffffff;
-     transition: border-color 0.15s ease, box-shadow 0.15s ease;
-   }
-
-   .input-wrap:focus-within {
-     border-color: var(--accent);
-     box-shadow: 0 0 0 2px rgba(31, 41, 51, 0.1);
-   }
-
-   .input-wrap.auto-box {
-     background: var(--auto-bg);
-     border-color: var(--auto-border);
-   }
-
-   .input-wrap input {
-     width: 100%;
-     min-width: 0;
-     border: 0;
-     outline: none;
-     background: transparent;
-     color: var(--ink);
-     font-size: 16px; /* iOS Safari 自動ズーム防止 */
-     font-weight: 600;
-     padding: 10px 4px 10px 11px;
-     font-variant-numeric: tabular-nums;
-   }
-
-   .input-wrap input[readonly] {
-     color: var(--accent);
-   }
-
-   /* スピンボタン非表示 */
-   input[type="number"]::-webkit-inner-spin-button,
-   input[type="number"]::-webkit-outer-spin-button {
-     -webkit-appearance: none;
-     margin: 0;
-   }
-   input[type="number"] {
-     -moz-appearance: textfield;
-   }
-
-   .unit-tag {
-     padding: 0 10px 0 4px;
-     font-size: 0.8rem;
-     font-weight: 500;
-     color: var(--muted);
-     white-space: nowrap;
-     user-select: none;
-   }
-
-   /* サブグループカード */
-   .sub-card {
-     background: #f9fafb;
-     border: 1px solid var(--line);
-     border-radius: 12px;
-     padding: 12px;
-     margin-bottom: 10px;
-   }
-
-   .sub-card-head {
-     display: flex;
-     align-items: center;
-     justify-content: space-between;
-     margin-bottom: 8px;
-     gap: 8px;
-   }
-
-   .sub-card-title {
-     font-size: 0.82rem;
-     font-weight: 700;
-     color: var(--ink);
-     display: flex;
-     align-items: center;
-     gap: 6px;
-   }
-
-   .step-badge {
-     display: inline-flex;
-     align-items: center;
-     justify-content: center;
-     width: 20px;
-     height: 20px;
-     border-radius: 6px;
-     background: var(--accent);
-     color: #ffffff;
-     font-size: 0.72rem;
-     font-weight: 700;
-   }
-
-   .auto-badge {
-     font-size: 0.65rem;
-     font-weight: 700;
-     color: var(--accent);
-     background: #d9e2ec;
-     padding: 1px 6px;
-     border-radius: 4px;
-     white-space: nowrap;
-   }
-
-   .solve-toggle {
-     display: inline-flex;
-     align-items: center;
-     gap: 4px;
-     font-size: 0.72rem;
-     font-weight: 600;
-     color: var(--muted);
-     cursor: pointer;
-     user-select: none;
-   }
-
-   .solve-toggle input {
-     accent-color: var(--accent);
-     margin: 0;
-     cursor: pointer;
-   }
-
-   .btn-remove {
-     border: 0;
-     background: transparent;
-     color: var(--muted);
-     font-size: 0.74rem;
-     font-weight: 600;
-     padding: 2px 6px;
-     cursor: pointer;
-   }
-
-   .btn-remove:hover {
-     color: var(--danger-ink);
-   }
-
-   .add-source-row {
-     display: flex;
-     align-items: center;
-     justify-content: space-between;
-     flex-wrap: wrap;
-     gap: 8px;
-     margin-bottom: 14px;
-   }
-
-   .btn-dashed {
-     border: 1px dashed #9aa5b1;
-     background: var(--soft);
-     color: var(--accent);
-     border-radius: 10px;
-     padding: 8px 12px;
-     font-size: 0.8rem;
-     font-weight: 600;
-     cursor: pointer;
-   }
-
-   .summary-chip {
-     font-size: 0.74rem;
-     font-weight: 600;
-     color: var(--accent);
-     background: var(--soft);
-     border: 1px solid var(--line);
-     border-radius: 8px;
-     padding: 4px 8px;
-     font-variant-numeric: tabular-nums;
-   }
-
-   /* トグルスイッチ（蒸留） */
-   .toggle-bar {
-     display: flex;
-     align-items: center;
-     justify-content: space-between;
-     padding: 10px 12px;
-     background: #f9fafb;
-     border: 1px solid var(--line);
-     border-radius: 11px;
-     margin-bottom: 12px;
-   }
-
-   .toggle-bar-info strong {
-     display: block;
-     font-size: 0.88rem;
-     color: var(--ink);
-   }
-
-   .toggle-bar-info span {
-     display: block;
-     font-size: 0.72rem;
-     color: var(--muted);
-   }
-
-   .switch {
-     position: relative;
-     display: inline-block;
-     width: 46px;
-     height: 26px;
-     flex-shrink: 0;
-   }
-
-   .switch input {
-     opacity: 0;
-     width: 0;
-     height: 0;
-   }
-
-   .slider {
-     position: absolute;
-     cursor: pointer;
-     inset: 0;
-     background-color: #cbd2d9;
-     border-radius: 999px;
-     transition: 0.2s;
-   }
-
-   .slider::before {
-     position: absolute;
-     content: "";
-     height: 20px;
-     width: 20px;
-     left: 3px;
-     bottom: 3px;
-     background-color: #ffffff;
-     border-radius: 50%;
-     transition: 0.2s;
-   }
-
-   .switch input:checked + .slider {
-     background-color: var(--accent);
-   }
-
-   .switch input:checked + .slider::before {
-     transform: translateX(20px);
-   }
-
-   /* エラー表示 */
-   .error-box {
-     padding: 10px 12px;
-     margin-bottom: 12px;
-     border-radius: 10px;
-     background: var(--danger-bg);
-     border: 1px solid var(--danger-border);
-     color: var(--danger-ink);
-     font-size: 0.8rem;
-     font-weight: 600;
-   }
-
-   /* 結果表示 */
-   .results {
-     border-top: 1px solid var(--line);
-     padding-top: 14px;
-     margin-top: 4px;
-   }
-
-   .results-title {
-     margin: 0 0 10px;
-     font-size: 0.72rem;
-     font-weight: 700;
-     letter-spacing: 0.06em;
-     color: var(--muted);
-   }
-
-   .result-row {
-     display: flex;
-     justify-content: space-between;
-     align-items: baseline;
-     gap: 10px;
-     padding: 12px 13px;
-     border-radius: 11px;
-     border: 1px solid var(--line);
-     background: #f9fafb;
-     margin-bottom: 8px;
-   }
-
-   .result-row.highlight {
-     background: var(--accent);
-     border-color: var(--accent);
-     color: #ffffff;
-   }
-
-   .result-label {
-     font-size: 0.84rem;
-     font-weight: 600;
-     color: var(--muted);
-   }
-
-   .result-row.highlight .result-label {
-     color: #e4e7eb;
-   }
-
-   .result-sub {
-     display: block;
-     font-size: 0.72rem;
-     color: var(--muted);
-     font-variant-numeric: tabular-nums;
-     margin-top: 2px;
-   }
-
-   .result-row.highlight .result-sub {
-     color: #cbd2d9;
-   }
-
-   .result-val {
-     font-size: 1.35rem;
-     font-weight: 700;
-     font-variant-numeric: tabular-nums;
-     white-space: nowrap;
-     text-align: right;
-   }
-
-   /* アクションボタン */
-   .actions {
-     display: grid;
-     grid-template-columns: 1fr auto;
-     gap: 8px;
-     margin-top: 12px;
-   }
-
-   .btn-primary {
-     border: 1px solid var(--accent);
-     background: var(--accent);
-     color: #ffffff;
-     border-radius: 10px;
-     padding: 12px 14px;
-     font-size: 0.9rem;
-     font-weight: 600;
-     cursor: pointer;
-   }
-
-   .btn-primary:hover {
-     background: var(--accent-hover);
-   }
-
-   .btn-secondary {
-     border: 1px solid var(--line);
-     background: #ffffff;
-     color: var(--ink);
-     border-radius: 10px;
-     padding: 12px 16px;
-     font-size: 0.9rem;
-     font-weight: 600;
-     cursor: pointer;
-   }
-
-   .btn-secondary:hover {
-     background: var(--soft);
-   }
-
-   /* フッター */
-   .footer-note {
-     padding: 0 4px;
-     font-size: 0.74rem;
-     color: var(--muted);
-     line-height: 1.5;
-   }
-
-   .footer-note p {
-     margin: 4px 0;
-   }
-
-   /* トースト */
-   .toast {
-     position: fixed;
-     left: 50%;
-     bottom: 24px;
-     transform: translateX(-50%);
-     background: var(--accent);
-     color: #ffffff;
-     padding: 10px 18px;
-     border-radius: 999px;
-     font-size: 0.84rem;
-     font-weight: 600;
-     opacity: 0;
-     pointer-events: none;
-     transition: opacity 0.2s ease;
-     white-space: nowrap;
-     z-index: 100;
-   }
-
-   .toast.show {
-     opacity: 1;
-   }
-
-   .hidden {
-     display: none !important;
-   }
- </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>焼酎 加水・ブレンド・蒸留 双方向計算ツール</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%231f2933'/%3E%3Cpath d='M90 28 C90 28 42 88 42 118 C42 144.5 63.5 164 90 164 C116.5 164 138 144.5 138 118 C138 88 90 28 90 28 Z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%231f2933'/%3E%3Cpath d='M90 28 C90 28 42 88 42 118 C42 144.5 63.5 164 90 164 C116.5 164 138 144.5 138 118 C138 88 90 28 90 28 Z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f5f6f7;
+      --card: #ffffff;
+      --accent: #1f2933;
+      --accent-hover: #111827;
+      --ink: #16181a;
+      --muted: #5c6268;
+      --line: #d8dde2;
+      --soft: #eef1f4;
+      --auto-bg: #f0f4f8;
+      --auto-border: #9fb3c8;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-ink: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px 12px 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI", sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 500px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* ヘッダー */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding: 4px 2px 0;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .header p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .header-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* 大タブ */
+    .main-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--soft);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .main-tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 10px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .main-tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* カード本体 */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    /* サブタブ */
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #f9fafb;
+      border-bottom: 1px solid var(--line);
+      padding: 8px;
+    }
+
+    .sub-tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 9px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      line-height: 1.25;
+      transition: all 0.15s ease;
+    }
+
+    .sub-tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .card-body {
+      padding: 16px;
+    }
+
+    .desc {
+      margin: 0 0 14px;
+      padding: 9px 11px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* フォーム要素 */
+    .unit-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .unit-bar label {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .unit-select {
+      border: 1px solid var(--line);
+      background: var(--soft);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 16px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      gap: 4px;
+    }
+
+    .label-row label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(31, 41, 51, 0.1);
+    }
+
+    .input-wrap.auto-box {
+      background: var(--auto-bg);
+      border-color: var(--auto-border);
+    }
+
+    .input-wrap input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 600;
+      padding: 10px 4px 10px 11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    .unit-tag {
+      padding: 0 10px 0 4px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    /* サブグループカード */
+    .sub-card {
+      background: #f9fafb;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .sub-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .sub-card-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .auto-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: #d9e2ec;
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .btn-remove {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+
+    .btn-remove:hover {
+      color: var(--danger-ink);
+    }
+
+    .add-source-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .btn-dashed {
+      border: 1px dashed #9aa5b1;
+      background: var(--soft);
+      color: var(--accent);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .summary-chip {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* トグルスイッチ（蒸留） */
+    .toggle-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: #f9fafb;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      margin-bottom: 12px;
+    }
+
+    .toggle-bar-info strong {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--ink);
+    }
+
+    .toggle-bar-info span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #cbd2d9;
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+
+    .slider::before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #ffffff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .switch input:checked + .slider {
+      background-color: var(--accent);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    /* エラー表示 */
+    .error-box {
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-ink);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    /* 結果表示 */
+    .results {
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+      margin-top: 4px;
+    }
+
+    .results-title {
+      margin: 0 0 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      padding: 12px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: #f9fafb;
+      margin-bottom: 8px;
+    }
+
+    .result-row.highlight {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .result-label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .result-row.highlight .result-label {
+      color: #e4e7eb;
+    }
+
+    .result-sub {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    .result-row.highlight .result-sub {
+      color: #cbd2d9;
+    }
+
+    .result-val {
+      font-size: 1.35rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    /* アクションボタン */
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn-primary {
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: var(--soft);
+    }
+
+    /* フッター */
+    .footer-note {
+      padding: 0 4px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .footer-note p {
+      margin: 4px 0;
+    }
+
+    /* トースト */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
 </head>
 <body>
- <div class="app">
-   <!-- ヘッダー -->
-   <header class="header">
-     <div>
-       <h1>焼酎 加水・ブレンド計算</h1>
-       <p>割水・調合・蒸留を双方向に計算</p>
-     </div>
-     <div class="header-icon" aria-hidden="true">
-       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-         <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
-       </svg>
-     </div>
-   </header>
-
-   <!-- 最上部 大タブ -->
-   <nav class="main-tabs" role="tablist" aria-label="機能切り替え">
-     <button type="button" class="main-tab-btn active" data-main="dilution" role="tab" aria-selected="true">加水計算</button>
-     <button type="button" class="main-tab-btn" data-main="blend" role="tab" aria-selected="false">ブレンド計算</button>
-   </nav>
-
-   <!-- ================================================================
-        大タブ1：加水計算
-   ================================================================ -->
-   <main id="panel-dilution" class="card">
-     <div class="sub-tabs" role="tablist" aria-label="加水計算モード">
-       <button type="button" class="sub-tab-btn active" data-dmode="source" role="tab" aria-selected="true">原酒量から</button>
-       <button type="button" class="sub-tab-btn" data-dmode="target" role="tab" aria-selected="false">目標量から</button>
-       <button type="button" class="sub-tab-btn" data-dmode="bottle" role="tab" aria-selected="false">瓶の本数から</button>
-     </div>
-
-     <div class="card-body">
-       <p id="d-desc" class="desc">原酒に加水し、指定の度数にするための「水量」と「総量」を求めます。</p>
-
-       <!-- 単位切替（瓶の本数タブはL固定のため非表示） -->
-       <div id="d-unit-bar" class="unit-bar">
-         <label for="dUnit">容量の単位</label>
-         <select id="dUnit" class="unit-select">
-           <option value="L" selected>L</option>
-           <option value="ml">ml</option>
-         </select>
-       </div>
-
-       <!-- 目標量（目標量からタブ用） -->
-       <div id="d-target-vol-wrap" class="field hidden">
-         <label class="field-label" for="dTargetVol">目標の出来上がり量</label>
-         <div class="input-wrap">
-           <input id="dTargetVol" type="number" inputmode="decimal" step="any" min="0" value="420" />
-           <span class="unit-tag d-unit-label">L</span>
-         </div>
-       </div>
-
-       <!-- 瓶の本数（瓶の本数からタブ用） -->
-       <div id="d-bottle-wrap" class="hidden">
-         <div class="grid-2 field">
-           <div>
-             <label class="field-label" for="dCount720">四合瓶 (720ml)</label>
-             <div class="input-wrap">
-               <input id="dCount720" type="number" inputmode="decimal" step="1" min="0" value="100" />
-               <span class="unit-tag">本</span>
-             </div>
-           </div>
-           <div>
-             <label class="field-label" for="dCount1800">一升瓶 (1.8L)</label>
-             <div class="input-wrap">
-               <input id="dCount1800" type="number" inputmode="decimal" step="1" min="0" value="50" />
-               <span class="unit-tag">本</span>
-             </div>
-           </div>
-         </div>
-         <!-- 追加の多種瓶 -->
-         <div id="d-custom-bottles-list"></div>
-         <div class="add-source-row" style="margin-bottom:10px;">
-           <button type="button" id="dAddBottleBtn" class="btn-dashed">＋ 他の容量の瓶を追加</button>
-         </div>
-         <div class="field">
-           <div class="summary-chip" id="dBottleTotalChip" style="display:inline-block;">合計目標量：162.00 L</div>
-         </div>
-       </div>
-
-       <!-- 目標の度数（全サブタブ共通） -->
-       <div class="field">
-         <label class="field-label" for="dTargetAbv">目標の度数</label>
-         <div class="input-wrap">
-           <input id="dTargetAbv" type="number" inputmode="decimal" step="0.1" min="0" max="100" value="25.2" />
-           <span class="unit-tag">度</span>
-         </div>
-       </div>
-
-       <!-- 原酒1 カード -->
-       <div class="sub-card">
-         <div class="sub-card-head">
-           <span class="sub-card-title">原酒 1</span>
-           <label id="d-solve-1-wrap" class="solve-toggle hidden" aria-hidden="true">
-             <input type="radio" name="dSolveTarget" value="0" checked />
-             <span>自動逆算</span>
-           </label>
-         </div>
-         <div class="grid-2">
-           <div id="d-s1-vol-field">
-             <label class="field-label" for="dS1Vol">量</label>
-             <div id="d-s1-vol-wrap" class="input-wrap">
-               <input id="dS1Vol" type="number" inputmode="decimal" step="any" min="0" value="360" placeholder="自動計算" />
-               <span class="unit-tag d-unit-label">L</span>
-             </div>
-           </div>
-           <div id="d-s1-abv-field">
-             <label class="field-label" for="dS1Abv">度数</label>
-             <div class="input-wrap">
-               <input id="dS1Abv" type="number" inputmode="decimal" step="0.1" min="0" max="100" value="44.8" />
-               <span class="unit-tag">度</span>
-             </div>
-           </div>
-         </div>
-       </div>
-
-       <!-- 追加の原酒（原酒2・原酒3） -->
-       <div id="d-extra-list"></div>
-
-       <div class="add-source-row">
-         <button type="button" id="dAddSourceBtn" class="btn-dashed">＋ 原酒を追加（最大3種まで）</button>
-         <span id="dMixedSummary" class="summary-chip hidden"></span>
-       </div>
-
-       <!-- エラー表示 -->
-       <div id="dError" class="error-box hidden" role="alert"></div>
-
-       <!-- 計算結果 -->
-       <div class="results">
-         <h2 class="results-title">計算結果</h2>
-         <div id="d-row-source" class="result-row">
-           <div>
-             <span id="d-lbl-source" class="result-label">使用する原酒量</span>
-             <span id="d-sub-source" class="result-sub"></span>
-           </div>
-           <span id="d-val-source" class="result-val">-</span>
-         </div>
-         <div id="d-row-water" class="result-row highlight">
-           <div>
-             <span id="d-lbl-water" class="result-label">加える水の量</span>
-             <span id="d-sub-water" class="result-sub"></span>
-           </div>
-           <span id="d-val-water" class="result-val">-</span>
-         </div>
-         <div id="d-row-total" class="result-row">
-           <div>
-             <span id="d-lbl-total" class="result-label">出来上がり総量</span>
-             <span id="d-sub-total" class="result-sub"></span>
-           </div>
-           <span id="d-val-total" class="result-val">-</span>
-         </div>
-
-         <div class="actions">
-           <button type="button" id="dCopyBtn" class="btn-primary">計算結果をコピー</button>
-           <button type="button" id="dResetBtn" class="btn-secondary">リセット</button>
-         </div>
-       </div>
-     </div>
-   </main>
-
-   <!-- ================================================================
-        大タブ2：ブレンド計算
-   ================================================================ -->
-   <section id="panel-blend" class="card hidden" aria-label="ブレンド計算">
-     <div class="sub-tabs" role="tablist" aria-label="ブレンド計算モード">
-       <button type="button" class="sub-tab-btn active" data-bmode="mix" role="tab" aria-selected="true">ブレンド後の<br />度数</button>
-       <button type="button" class="sub-tab-btn" data-bmode="addedAbv" role="tab" aria-selected="false">加えた酒の<br />度数逆算</button>
-       <button type="button" class="sub-tab-btn" data-bmode="addedVol" role="tab" aria-selected="false">目標度数の<br />追加量逆算</button>
-     </div>
-
-     <div class="card-body">
-       <!-- 蒸留トグルスイッチ（加えた酒の度数逆算のみ表示） -->
-       <div id="distill-toggle-bar" class="toggle-bar hidden">
-         <div class="toggle-bar-info">
-           <strong>蒸留</strong>
-           <span>1〜3回目の累計・単回を双方向計算</span>
-         </div>
-         <label class="switch" aria-label="蒸留モード切替">
-           <input type="checkbox" id="distillSwitch" />
-           <span class="slider"></span>
-         </label>
-       </div>
-
-       <!-- 通常ブレンド計算エリア -->
-       <div id="blend-standard-view">
-         <p id="b-desc" class="desc">2つのお酒（元の酒と加える酒）を混ぜ合わせた時の「合計量」と「ブレンド後の度数」を求めます。</p>
-
-         <div class="unit-bar">
-           <label for="bUnit">容量の単位</label>
-           <select id="bUnit" class="unit-select">
-             <option value="L" selected>L</option>
-             <option value="ml">ml</option>
-           </select>
-         </div>
-
-         <!-- ブレンド1：ブレンド後の度数 -->
-         <div id="b-form-mix">
-           <div class="sub-card">
-             <div class="sub-card-head"><span class="sub-card-title">元の酒</span></div>
-             <div class="grid-2">
-               <div>
-                 <label class="field-label" for="mixVolA">量</label>
-                 <div class="input-wrap">
-                   <input id="mixVolA" type="number" inputmode="decimal" step="any" min="0" value="240" />
-                   <span class="unit-tag b-unit-label">L</span>
-                 </div>
-               </div>
-               <div>
-                 <label class="field-label" for="mixAbvA">度数</label>
-                 <div class="input-wrap">
-                   <input id="mixAbvA" type="number" inputmode="decimal" step="0.1" min="0" max="100" value="17.6" />
-                   <span class="unit-tag">度</span>
-                 </div>
-               </div>
-             </div>
-           </div>
-
-           <div class="sub-card">
-             <div class="sub-card-head"><span class="sub-card-title">加える酒</span></div>
-             <div class="grid-2">
-               <div>
-                 <label class="field-label" for="mixVolB">量</label>
-                 <div class="input-wrap">
-                   <input id="mixVolB" type="number" inputmode="decimal" step="any" min="0" value="134" />
-                   <span class="unit-tag b-unit-label">L</span>
-                 </div>
-               </div>
-               <div>
-                 <label class="field-label" for="mixAbvB">度数</label>
-                 <div class="input-wrap">
-                   <input id="mixAbvB" type="number" inputmode="decimal" step="0.1" min="0" max="100" value="15.6" />
-                   <span class="unit-tag">度</span>
-                 </div>
-               </div>
-             </div>
-           </div>
-         </div>
-
-         <!-- ブレンド2：加えた酒の度数逆算 -->
-         <div id="b-form-addedAbv" class="hidden">
-           <div class="sub-card">
-             <div class="sub-card-head"><span class="sub-card-title">元の酒</span></div>
-             <div class="grid-2">
-               <div>
-                 <label class="field-label" for="revVolBase">量</label>
-                 <div class="input-wrap">
-                   <input id="revVolBase" type="number" inputmode="decimal" step="any" min="0" value="120" />
-                   <span class="unit-tag b-unit-label">L</span>
-                 </div>
-               </div>
-               <div>
-                 <label class="field-label" for="revAbvBase">度数</label>
-                 <div class="input-wrap">
-                   <input id="revAbvBase" type="number" inputmode="decimal" step="0.1" min="0" max="100" value="44.7" />
-                   <span class="unit-tag">度</span>
-                 </div>
-               </div>
-             </div>
-           </div>
-
-           <div class="sub-card">
-             <div class="sub-card-head"><span class="sub-card-title">ブレンド後の合計</span></div>
-             <div class="grid-2">
-               <div>
-                 <label class="field-label" for="revVolTotal">合計量</label>
-                 <div class="input-wrap">
-                   <input id="revVolTotal" type="number" inputmode="decimal" step="any" min="0" value="254" />
-                   <span class="unit-tag b-unit-label">L</span>
-                 </div>
-               </div>
-               <div>
-                 <label class="field-label" for="revAbvTotal">度数</label>
-                 <div class="input-wrap">
-                   <input id="revAbvTotal" type="number" inputmode="decimal" step="0.1" min="0" max="100" value="44.5" />
-                   <span class="unit-tag">度</span>
-                 </div>
-               </div>
-             </div>
-           </div>
-         </div>
-
-         <!-- ブレンド3：目標度数の追加量逆算 -->
-         <div id="b-form-addedVol" class="hidden">
-           <div class="sub-card">
-             <div class="sub-card-head"><span class="sub-card-title">元の酒</span></div>
-             <div class="grid-2">
-               <div>
-                 <label class="field-label" for="tgtVolBase">量</label>
-                 <div class="input-wrap">
-                   <input id="tgtVolBase" type="number" inputmode="decimal" step="any" min="0" value="120" />
-                   <span class="unit-tag b-unit-label">L</span>
-                 </div>
-               </div>
-               <div>
-                 <label class="field-label" for="tgtAbvBase">度数</label>
-                 <div class="input-wrap">
-                   <input id="tgtAbvBase" type="number" inputmode="decimal" step="0.1" min="0" max="100" value="44.7" />
-                   <span class="unit-tag">度</span>
-                 </div>
-               </div>
-             </div>
-           </div>
-
-           <div class="grid-2 field">
-             <div>
-               <label class="field-label" for="tgtAbvAdd">加える酒の度数</label>
-               <div class="input-wrap">
-                 <input id="tgtAbvAdd" type="number" inputmode="decimal" step="0.1" min="0" max="100" value="25.0" />
-                 <span class="unit-tag">度</span>
-               </div>
-             </div>
-             <div>
-               <label class="field-label" for="tgtAbvGoal">目標の度数</label>
-               <div class="input-wrap">
-                 <input id="tgtAbvGoal" type="number" inputmode="decimal" step="0.1" min="0" max="100" value="35.0" />
-                 <span class="unit-tag">度</span>
-               </div>
-             </div>
-           </div>
-         </div>
-
-         <div id="bError" class="error-box hidden" role="alert"></div>
-
-         <div class="results">
-           <h2 class="results-title">計算結果</h2>
-           <div class="result-row highlight">
-             <div>
-               <span id="b-lbl-primary" class="result-label">ブレンド後の度数</span>
-               <span id="b-sub-primary" class="result-sub"></span>
-             </div>
-             <span id="b-val-primary" class="result-val">-</span>
-           </div>
-           <div class="result-row">
-             <div>
-               <span id="b-lbl-secondary" class="result-label">合計量</span>
-               <span id="b-sub-secondary" class="result-sub"></span>
-             </div>
-             <span id="b-val-secondary" class="result-val">-</span>
-           </div>
-
-           <div class="actions">
-             <button type="button" id="bCopyBtn" class="btn-primary">計算結果をコピー</button>
-             <button type="button" id="bResetBtn" class="btn-secondary">リセット</button>
-           </div>
-         </div>
-       </div>
-
-       <!-- 蒸留モード専用ビュー -->
-       <div id="blend-distill-view" class="hidden">
-         <p class="desc">累計（L / %）と単回（L / %）のどちらに入力しても、もう片方を自動で双方向計算します。</p>
-
-         <!-- 蒸留1回目 -->
-         <div class="sub-card">
-           <div class="sub-card-head">
-             <span class="sub-card-title"><span class="step-badge">1</span>蒸留1回目</span>
-             <span style="font-size:0.72rem;color:var(--muted);">基準値</span>
-           </div>
-           <div class="grid-2">
-             <div>
-               <label class="field-label" for="dist1Vol">取れた量</label>
-               <div class="input-wrap">
-                 <input id="dist1Vol" type="number" inputmode="decimal" step="any" min="0" value="120" />
-                 <span class="unit-tag">L</span>
-               </div>
-             </div>
-             <div>
-               <label class="field-label" for="dist1Abv">度数</label>
-               <div class="input-wrap">
-                 <input id="dist1Abv" type="number" inputmode="decimal" step="0.01" min="0" max="100" value="44.7" />
-                 <span class="unit-tag">%</span>
-               </div>
-             </div>
-           </div>
-         </div>
-
-         <!-- 蒸留2回目（指定レイアウト） -->
-         <div class="sub-card">
-           <div class="sub-card-head">
-             <span class="sub-card-title"><span class="step-badge">2</span>蒸留2回目</span>
-             <span style="font-size:0.72rem;color:var(--muted);">累計 ⇔ 単回</span>
-           </div>
-           <!-- 上段：累計 ／ 累計度数 -->
-           <div class="grid-2 field">
-             <div>
-               <div class="label-row">
-                 <label for="dist2TotalVol">累計</label>
-                 <span id="badge-dist2TotalVol" class="auto-badge hidden">自動</span>
-               </div>
-               <div id="wrap-dist2TotalVol" class="input-wrap">
-                 <input id="dist2TotalVol" type="number" inputmode="decimal" step="any" min="0" placeholder="計" value="254" />
-                 <span class="unit-tag">L</span>
-               </div>
-             </div>
-             <div>
-               <div class="label-row">
-                 <label for="dist2TotalAbv">累計度数</label>
-                 <span id="badge-dist2TotalAbv" class="auto-badge hidden">自動</span>
-               </div>
-               <div id="wrap-dist2TotalAbv" class="input-wrap">
-                 <input id="dist2TotalAbv" type="number" inputmode="decimal" step="0.01" min="0" max="100" placeholder="累計" value="44.5" />
-                 <span class="unit-tag">%</span>
-               </div>
-             </div>
-           </div>
-           <!-- 下段：2回目の量 ／ 2回目の度数 -->
-           <div class="grid-2">
-             <div>
-               <div class="label-row">
-                 <label for="dist2SingleVol">2回目の量</label>
-                 <span id="badge-dist2SingleVol" class="auto-badge hidden">自動</span>
-               </div>
-               <div id="wrap-dist2SingleVol" class="input-wrap">
-                 <input id="dist2SingleVol" type="number" inputmode="decimal" step="any" min="0" placeholder="単回" />
-                 <span class="unit-tag">L</span>
-               </div>
-             </div>
-             <div>
-               <div class="label-row">
-                 <label for="dist2SingleAbv">2回目の度数</label>
-                 <span id="badge-dist2SingleAbv" class="auto-badge hidden">自動</span>
-               </div>
-               <div id="wrap-dist2SingleAbv" class="input-wrap">
-                 <input id="dist2SingleAbv" type="number" inputmode="decimal" step="0.01" min="0" max="100" placeholder="単回" />
-                 <span class="unit-tag">%</span>
-               </div>
-             </div>
-           </div>
-           <div id="dist2Error" class="error-box hidden" style="margin:10px 0 0;"></div>
-         </div>
-
-         <!-- 蒸留3回目（指定レイアウト） -->
-         <div class="sub-card">
-           <div class="sub-card-head">
-             <span class="sub-card-title"><span class="step-badge">3</span>蒸留3回目</span>
-             <span style="font-size:0.72rem;color:var(--muted);">累計 ⇔ 単回</span>
-           </div>
-           <!-- 上段：累計 ／ 累計度数 -->
-           <div class="grid-2 field">
-             <div>
-               <div class="label-row">
-                 <label for="dist3TotalVol">累計</label>
-                 <span id="badge-dist3TotalVol" class="auto-badge hidden">自動</span>
-               </div>
-               <div id="wrap-dist3TotalVol" class="input-wrap">
-                 <input id="dist3TotalVol" type="number" inputmode="decimal" step="any" min="0" placeholder="計" />
-                 <span class="unit-tag">L</span>
-               </div>
-             </div>
-             <div>
-               <div class="label-row">
-                 <label for="dist3TotalAbv">累計度数</label>
-                 <span id="badge-dist3TotalAbv" class="auto-badge hidden">自動</span>
-               </div>
-               <div id="wrap-dist3TotalAbv" class="input-wrap">
-                 <input id="dist3TotalAbv" type="number" inputmode="decimal" step="0.01" min="0" max="100" placeholder="累計" />
-                 <span class="unit-tag">%</span>
-               </div>
-             </div>
-           </div>
-           <!-- 下段：3回目の量 ／ 3回目の度数 -->
-           <div class="grid-2">
-             <div>
-               <div class="label-row">
-                 <label for="dist3SingleVol">3回目の量</label>
-                 <span id="badge-dist3SingleVol" class="auto-badge hidden">自動</span>
-               </div>
-               <div id="wrap-dist3SingleVol" class="input-wrap">
-                 <input id="dist3SingleVol" type="number" inputmode="decimal" step="any" min="0" placeholder="単回" />
-                 <span class="unit-tag">L</span>
-               </div>
-             </div>
-             <div>
-               <div class="label-row">
-                 <label for="dist3SingleAbv">3回目の度数</label>
-                 <span id="badge-dist3SingleAbv" class="auto-badge hidden">自動</span>
-               </div>
-               <div id="wrap-dist3SingleAbv" class="input-wrap">
-                 <input id="dist3SingleAbv" type="number" inputmode="decimal" step="0.01" min="0" max="100" placeholder="単回" />
-                 <span class="unit-tag">%</span>
-               </div>
-             </div>
-           </div>
-           <div id="dist3Error" class="error-box hidden" style="margin:10px 0 0;"></div>
-         </div>
-
-         <div class="actions">
-           <button type="button" id="distCopyBtn" class="btn-primary">計算結果をコピー</button>
-           <button type="button" id="distResetBtn" class="btn-secondary">リセット</button>
-         </div>
-       </div>
-     </div>
-   </section>
-
-   <footer class="footer-note">
-     <p>※ アルコールと水の体積収縮は未反映のため、タンク仕込み時は目盛り確認を推奨</p>
-     <p id="footer-formula">計算式：原酒量 × 原酒度数 ＝ 出来上がり量 × 目標度数</p>
-   </footer>
- </div>
-
- <div id="toast" class="toast" role="status" aria-live="polite">コピーしました</div>
-
- <script>
-   (function () {
-     'use strict';
-
-     /* =====================================================================
-        共通ユーティリティ
-     ===================================================================== */
-     function fmt(val, digits) {
-       const d = typeof digits === 'number' ? digits : 2;
-       if (!Number.isFinite(val)) return '-';
-       const rounded = Number(val.toFixed(d));
-       return rounded.toLocaleString('ja-JP', {
-         minimumFractionDigits: d > 0 ? Math.min(d, 2) : 0,
-         maximumFractionDigits: d
-       });
-     }
-
-     function roundStr(val, digits) {
-       const d = typeof digits === 'number' ? digits : 2;
-       if (!Number.isFinite(val)) return '';
-       return String(Number(val.toFixed(d)));
-     }
-
-     function parseNum(el) {
-       if (!el) return null;
-       const raw = String(el.value).trim();
-       if (raw === '') return null;
-       const n = parseFloat(raw);
-       return Number.isFinite(n) ? n : null;
-     }
-
-     let toastTimer = null;
-     function showToast(msg) {
-       const toast = document.getElementById('toast');
-       toast.textContent = msg;
-       toast.classList.add('show');
-       if (toastTimer) clearTimeout(toastTimer);
-       toastTimer = setTimeout(function () {
-         toast.classList.remove('show');
-       }, 1800);
-     }
-
-     function copyFallback(text) {
-       const area = document.createElement('textarea');
-       area.value = text;
-       area.style.position = 'fixed';
-       area.style.top = '-9999px';
-       area.style.opacity = '0';
-       document.body.appendChild(area);
-       area.focus();
-       area.select();
-       try {
-         const ok = document.execCommand('copy');
-         showToast(ok ? '計算結果をコピーしました' : 'コピーできませんでした');
-       } catch (e) {
-         showToast('コピーできませんでした');
-       } finally {
-         document.body.removeChild(area);
-       }
-     }
-
-     function copyText(text) {
-       if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-         navigator.clipboard.writeText(text).then(function () {
-           showToast('計算結果をコピーしました');
-         }).catch(function () {
-           copyFallback(text);
-         });
-       } else {
-         copyFallback(text);
-       }
-     }
-
-     /* =====================================================================
-        大タブ切替
-     ===================================================================== */
-     const mainTabBtns = document.querySelectorAll('.main-tab-btn');
-     const panelDilution = document.getElementById('panel-dilution');
-     const panelBlend = document.getElementById('panel-blend');
-     const footerFormula = document.getElementById('footer-formula');
-
-     function updateFooterFormula() {
-       const isBlend = !panelBlend.classList.contains('hidden');
-       if (!isBlend) {
-         footerFormula.textContent = '計算式：原酒量 × 原酒度数 ＝ 出来上がり量 × 目標度数';
-       } else if (blendMode === 'addedAbv' && distillSwitch.checked) {
-         footerFormula.textContent = '計算式：累計量 ＝ 前回累計 ＋ 単回量 ／ 累計度数 ＝ (前回累計×前回度数 ＋ 単回量×単回度数) ÷ 累計量';
-       } else {
-         footerFormula.textContent = '計算式：(量A × 度数A ＋ 量B × 度数B) ÷ 合計量 ＝ ブレンド後の度数';
-       }
-     }
-
-     mainTabBtns.forEach(function (btn) {
-       btn.addEventListener('click', function () {
-         const target = btn.dataset.main;
-         mainTabBtns.forEach(function (b) {
-           const active = b === btn;
-           b.classList.toggle('active', active);
-           b.setAttribute('aria-selected', String(active));
-         });
-         panelDilution.classList.toggle('hidden', target !== 'dilution');
-         panelBlend.classList.toggle('hidden', target !== 'blend');
-         updateFooterFormula();
-         if (target === 'blend') calculateBlend();
-       });
-     });
-
-     /* =====================================================================
-        大タブ1：加水計算
-     ===================================================================== */
-     const D_CONFIG = {
-       source: {
-         desc: '原酒に加水し、指定の度数にするための「水量」と「総量」を求めます。',
-         s1Vol: '360',
-         s1Abv: '44.8',
-         targetAbv: '25.2',
-         unit: 'L'
-       },
-       target: {
-         desc: '作りたい出来上がり量と目標度数から、必要な「原酒量」と「水量」を逆算します。',
-         targetVol: '420',
-         s1Abv: '44.6',
-         targetAbv: '20.2',
-         unit: 'L'
-       },
-       bottle: {
-         desc: '四合瓶（720ml）・一升瓶（1.8L）の本数から、必要な「原酒量」と「水量」を逆算します。',
-         count720: '100',
-         count1800: '50',
-         s1Abv: '44.6',
-         targetAbv: '25.2',
-         unit: 'L'
-       }
-     };
-
-     let dMode = 'source';
-     let extraSources = []; // [{ id, vol, abv }]
-     let nextExtraId = 1;
-     let solveTarget = 0; // 0 = 原酒1, または extra.id
-     let customBottles = []; // [{ id, ml, count }]
-     let nextBottleId = 1;
-
-     const dEls = {
-       subBtns: document.querySelectorAll('[data-dmode]'),
-       desc: document.getElementById('d-desc'),
-       unitBar: document.getElementById('d-unit-bar'),
-       unit: document.getElementById('dUnit'),
-       unitLabels: document.querySelectorAll('.d-unit-label'),
-       targetVolWrap: document.getElementById('d-target-vol-wrap'),
-       targetVol: document.getElementById('dTargetVol'),
-       bottleWrap: document.getElementById('d-bottle-wrap'),
-       count720: document.getElementById('dCount720'),
-       count1800: document.getElementById('dCount1800'),
-       customBottlesList: document.getElementById('d-custom-bottles-list'),
-       addBottleBtn: document.getElementById('dAddBottleBtn'),
-       bottleTotalChip: document.getElementById('dBottleTotalChip'),
-       targetAbv: document.getElementById('dTargetAbv'),
-       solve1Wrap: document.getElementById('d-solve-1-wrap'),
-       s1VolField: document.getElementById('d-s1-vol-field'),
-       s1VolWrap: document.getElementById('d-s1-vol-wrap'),
-       s1Vol: document.getElementById('dS1Vol'),
-       s1Abv: document.getElementById('dS1Abv'),
-       extraList: document.getElementById('d-extra-list'),
-       addBtn: document.getElementById('dAddSourceBtn'),
-       mixedSummary: document.getElementById('dMixedSummary'),
-       error: document.getElementById('dError'),
-       rowSource: document.getElementById('d-row-source'),
-       rowWater: document.getElementById('d-row-water'),
-       lblSource: document.getElementById('d-lbl-source'),
-       subSource: document.getElementById('d-sub-source'),
-       valSource: document.getElementById('d-val-source'),
-       lblWater: document.getElementById('d-lbl-water'),
-       subWater: document.getElementById('d-sub-water'),
-       valWater: document.getElementById('d-val-water'),
-       lblTotal: document.getElementById('d-lbl-total'),
-       subTotal: document.getElementById('d-sub-total'),
-       valTotal: document.getElementById('d-val-total'),
-       copyBtn: document.getElementById('dCopyBtn'),
-       resetBtn: document.getElementById('dResetBtn')
-     };
-
-     function getDUnit() {
-       return dMode === 'bottle' ? 'L' : dEls.unit.value;
-     }
-
-     function syncDUnitLabels() {
-       const u = getDUnit();
-       dEls.unitLabels.forEach(function (el) { el.textContent = u; });
-     }
-
-     function showDError(msg) {
-       dEls.error.textContent = msg;
-       dEls.error.classList.remove('hidden');
-       dEls.valSource.textContent = '-';
-       dEls.valWater.textContent = '-';
-       dEls.valTotal.textContent = '-';
-       dEls.subSource.textContent = '';
-       dEls.subWater.textContent = '';
-       dEls.subTotal.textContent = '';
-     }
-
-     function clearDError() {
-       dEls.error.textContent = '';
-       dEls.error.classList.add('hidden');
-     }
-
-     function renderCustomBottles() {
-       dEls.customBottlesList.innerHTML = '';
-
-       customBottles.forEach(function (b, idx) {
-         const card = document.createElement('div');
-         card.className = 'sub-card';
-         card.innerHTML =
-           '<div class="sub-card-head">' +
-             '<span class="sub-card-title">その他の瓶 ' + (idx + 1) + '</span>' +
-             '<button type="button" class="btn-remove" data-remove-bottle-id="' + b.id + '">削除</button>' +
-           '</div>' +
-           '<div class="grid-2">' +
-             '<div>' +
-               '<label class="field-label">容量</label>' +
-               '<div class="input-wrap">' +
-                 '<input type="number" inputmode="decimal" step="any" min="0" value="' + b.ml + '" placeholder="500" data-bottle-id="' + b.id + '" data-bottle-field="ml" />' +
-                 '<span class="unit-tag">ml</span>' +
-               '</div>' +
-             '</div>' +
-             '<div>' +
-               '<label class="field-label">本数</label>' +
-               '<div class="input-wrap">' +
-                 '<input type="number" inputmode="decimal" step="1" min="0" value="' + b.count + '" placeholder="0" data-bottle-id="' + b.id + '" data-bottle-field="count" />' +
-                 '<span class="unit-tag">本</span>' +
-               '</div>' +
-             '</div>' +
-           '</div>';
-         dEls.customBottlesList.appendChild(card);
-       });
-
-       dEls.customBottlesList.querySelectorAll('input[data-bottle-field]').forEach(function (input) {
-         input.addEventListener('input', function () {
-           const id = Number(input.dataset.bottleId);
-           const field = input.dataset.bottleField;
-           const item = customBottles.find(function (b) { return b.id === id; });
-           if (item) {
-             item[field] = input.value;
-             calculateDilution();
-           }
-         });
-       });
-
-       dEls.customBottlesList.querySelectorAll('[data-remove-bottle-id]').forEach(function (btn) {
-         btn.addEventListener('click', function () {
-           const id = Number(btn.dataset.removeBottleId);
-           customBottles = customBottles.filter(function (b) { return b.id !== id; });
-           renderCustomBottles();
-           calculateDilution();
-         });
-       });
-     }
-
-     function renderExtraSources() {
-       const unit = getDUnit();
-       const isReverse = dMode !== 'source';
-
-       // 自動逆算ラジオボタンは常に非表示にする
-       dEls.solve1Wrap.classList.add('hidden');
-       solveTarget = 0;
-
-       if (dMode === 'source') {
-         dEls.s1VolField.classList.remove('hidden');
-         dEls.s1VolWrap.classList.remove('auto-box');
-         dEls.s1Vol.readOnly = false;
-       } else {
-         // 目標量から・瓶の本数から：原酒1の量入力欄は非表示にし、必要量は結果欄に並べて表示
-         dEls.s1VolField.classList.add('hidden');
-         dEls.s1VolWrap.classList.remove('auto-box');
-         dEls.s1Vol.readOnly = false;
-       }
-
-       dEls.extraList.innerHTML = '';
-
-       extraSources.forEach(function (src, idx) {
-         const num = idx + 2;
-         const card = document.createElement('div');
-         card.className = 'sub-card';
-         card.innerHTML =
-           '<div class="sub-card-head">' +
-             '<div style="display:flex;align-items:center;gap:10px;">' +
-               '<span class="sub-card-title">原酒 ' + num + '</span>' +
-             '</div>' +
-             '<button type="button" class="btn-remove" data-remove-id="' + src.id + '">削除</button>' +
-           '</div>' +
-           '<div class="' + (isReverse ? '' : 'grid-2') + '">' +
-             (isReverse ? '' :
-             '<div>' +
-               '<label class="field-label">量（空欄なら自動計算）</label>' +
-               '<div class="input-wrap">' +
-                 '<input type="number" inputmode="decimal" step="any" min="0" value="' + src.vol + '" placeholder="0" data-id="' + src.id + '" data-field="vol" />' +
-                 '<span class="unit-tag">' + unit + '</span>' +
-               '</div>' +
-             '</div>') +
-             '<div>' +
-               '<label class="field-label">度数</label>' +
-               '<div class="input-wrap">' +
-                 '<input type="number" inputmode="decimal" step="0.1" min="0" max="100" value="' + src.abv + '" placeholder="0.0" data-id="' + src.id + '" data-field="abv" />' +
-                 '<span class="unit-tag">度</span>' +
-               '</div>' +
-             '</div>' +
-           '</div>';
-         dEls.extraList.appendChild(card);
-       });
-
-       dEls.addBtn.classList.toggle('hidden', extraSources.length >= 2);
-
-       // イベント登録
-       dEls.extraList.querySelectorAll('input[data-field]').forEach(function (input) {
-         input.addEventListener('input', function () {
-           const id = Number(input.dataset.id);
-           const field = input.dataset.field;
-           const item = extraSources.find(function (s) { return s.id === id; });
-           if (item) {
-             item[field] = input.value;
-             calculateDilution();
-           }
-         });
-       });
-
-       dEls.extraList.querySelectorAll('[data-remove-id]').forEach(function (btn) {
-         btn.addEventListener('click', function () {
-           const id = Number(btn.dataset.removeId);
-           extraSources = extraSources.filter(function (s) { return s.id !== id; });
-           renderExtraSources();
-           calculateDilution();
-         });
-       });
-     }
-
-     function applyDilutionDefaults(mode) {
-       const cfg = D_CONFIG[mode];
-       dEls.desc.textContent = cfg.desc;
-       dEls.targetAbv.value = cfg.targetAbv;
-       dEls.s1Abv.value = cfg.s1Abv;
-       dEls.unit.value = cfg.unit;
-
-       dEls.unitBar.classList.toggle('hidden', mode === 'bottle');
-       dEls.targetVolWrap.classList.toggle('hidden', mode !== 'target');
-       dEls.bottleWrap.classList.toggle('hidden', mode !== 'bottle');
-
-       if (mode === 'source') {
-         dEls.s1Vol.value = cfg.s1Vol;
-         dEls.rowWater.classList.add('highlight');
-         dEls.rowSource.classList.remove('highlight');
-       } else if (mode === 'target') {
-         dEls.targetVol.value = cfg.targetVol;
-         dEls.s1Vol.value = '';
-         dEls.rowSource.classList.add('highlight');
-         dEls.rowWater.classList.remove('highlight');
-       } else {
-         dEls.count720.value = cfg.count720;
-         dEls.count1800.value = cfg.count1800;
-         dEls.s1Vol.value = '';
-         dEls.rowSource.classList.add('highlight');
-         dEls.rowWater.classList.remove('highlight');
-       }
-
-       syncDUnitLabels();
-       renderCustomBottles();
-       renderExtraSources();
-       calculateDilution();
-     }
-
-     function calculateDilution() {
-       clearDError();
-       const unit = getDUnit();
-       const toSub = function (v) {
-         return unit === 'L' ? fmt(v * 1000, 0) + ' ml' : fmt(v / 1000, 2) + ' L';
-       };
-       const digits = unit === 'L' ? 2 : 0;
-
-       const targetAbv = parseNum(dEls.targetAbv);
-       const s1Abv = parseNum(dEls.s1Abv);
-
-       if (targetAbv === null || targetAbv <= 0 || targetAbv > 100) {
-         showDError('目標の度数は0より大きく100以下で入力してください。');
-         return;
-       }
-       if (s1Abv === null || s1Abv <= 0 || s1Abv > 100) {
-         showDError('原酒1の度数は0より大きく100以下で入力してください。');
-         return;
-       }
-
-       // --- 原酒量から ---
-       if (dMode === 'source') {
-         const s1Vol = parseNum(dEls.s1Vol);
-         if (s1Vol === null || s1Vol < 0) {
-           showDError('原酒1の量は0以上の数値を入力してください。');
-           return;
-         }
-
-         let totalVolSrc = s1Vol;
-         let totalAlc = s1Vol * s1Abv;
-         let extraUsed = 0;
-         const breakdown = ['原酒1: ' + fmt(s1Vol, digits) + ' ' + unit];
-
-         for (let i = 0; i < extraSources.length; i++) {
-           const s = extraSources[i];
-           if (s.vol === '' && s.abv === '') continue;
-           const sv = parseFloat(s.vol);
-           const sa = parseFloat(s.abv);
-           if (!Number.isFinite(sv) || sv < 0 || !Number.isFinite(sa) || sa <= 0 || sa > 100) {
-             showDError('原酒 ' + (i + 2) + ' の量と度数（0より大きく100以下）を正しく入力してください。');
-             dEls.mixedSummary.classList.add('hidden');
-             return;
-           }
-           if (sv > 0) {
-             totalVolSrc += sv;
-             totalAlc += sv * sa;
-             extraUsed++;
-             breakdown.push('原酒' + (i + 2) + ': ' + fmt(sv, digits) + ' ' + unit);
-           }
-         }
-
-         if (totalVolSrc <= 0) {
-           showDError('原酒の量を0より大きく入力してください。');
-           return;
-         }
-
-         const avgAbv = totalAlc / totalVolSrc;
-         if (extraUsed > 0) {
-           dEls.mixedSummary.textContent = '合算原酒 ' + fmt(totalVolSrc, digits) + ' ' + unit + ' ／ 平均 ' + fmt(avgAbv, 2) + '度';
-           dEls.mixedSummary.classList.remove('hidden');
-         } else {
-           dEls.mixedSummary.classList.add('hidden');
-         }
-
-         if (targetAbv > avgAbv) {
-           showDError('目標度数（' + targetAbv + '度）が原酒の度数（' + fmt(avgAbv, 2) + '度）を超えています。');
-           return;
-         }
-
-         const totalOut = totalAlc / targetAbv;
-         const water = totalOut - totalVolSrc;
-
-         dEls.lblSource.textContent = extraUsed > 0 ? '使用する原酒の合計量' : '使用する原酒量';
-         dEls.lblWater.textContent = '加える水の量';
-         dEls.lblTotal.textContent = '出来上がり総量';
-
-         dEls.valSource.textContent = fmt(totalVolSrc, digits) + ' ' + unit;
-         dEls.subSource.textContent = extraUsed > 0 ? breakdown.join(' ／ ') : toSub(totalVolSrc);
-         dEls.valWater.textContent = fmt(water, digits) + ' ' + unit;
-         dEls.subWater.textContent = toSub(water);
-         dEls.valTotal.textContent = fmt(totalOut, digits) + ' ' + unit;
-         dEls.subTotal.textContent = toSub(totalOut);
-         return;
-       }
-
-       // --- 目標量から / 瓶の本数から ---
-       let totalOut = 0;
-       if (dMode === 'target') {
-         const tv = parseNum(dEls.targetVol);
-         if (tv === null || tv <= 0) {
-           showDError('目標の出来上がり量は0より大きい数値を入力してください。');
-           return;
-         }
-         totalOut = tv;
-       } else {
-         const c720 = parseNum(dEls.count720) || 0;
-         const c1800 = parseNum(dEls.count1800) || 0;
-         if (c720 < 0 || c1800 < 0) {
-           showDError('瓶の本数は0以上の数値を入力してください。');
-           return;
-         }
-         let customTotalMl = 0;
-         for (let i = 0; i < customBottles.length; i++) {
-           const b = customBottles[i];
-           if (b.ml === '' && b.count === '') continue;
-           const ml = parseFloat(b.ml || '0');
-           const cnt = parseFloat(b.count || '0');
-           if (!Number.isFinite(ml) || ml < 0 || !Number.isFinite(cnt) || cnt < 0) {
-             showDError('その他の瓶 ' + (i + 1) + ' の容量と本数は0以上の数値を入力してください。');
-             return;
-           }
-           customTotalMl += ml * cnt;
-         }
-         totalOut = (c720 * 720 + c1800 * 1800 + customTotalMl) / 1000;
-         dEls.bottleTotalChip.textContent = '合計目標量：' + fmt(totalOut, 2) + ' L';
-         if (totalOut <= 0) {
-           showDError('四合瓶・一升瓶またはその他の瓶の本数を1本以上入力してください。');
-           return;
-         }
-       }
-
-       const targetAlc = totalOut * targetAbv;
-
-       if (extraSources.length === 0) {
-         dEls.mixedSummary.classList.add('hidden');
-         if (targetAbv > s1Abv) {
-           showDError('目標度数が原酒1の度数を超えています。加水では度数を上げられません。');
-           return;
-         }
-         const needS1 = targetAlc / s1Abv;
-         const water = totalOut - needS1;
-
-         dEls.lblSource.textContent = '必要な原酒1の量';
-         dEls.lblWater.textContent = '加える水の量';
-         dEls.lblTotal.textContent = dMode === 'bottle' ? '瓶詰め合計目標量' : '出来上がり総量';
-
-         dEls.valSource.textContent = fmt(needS1, digits) + ' ' + unit;
-         dEls.subSource.textContent = toSub(needS1);
-         dEls.valWater.textContent = fmt(water, digits) + ' ' + unit;
-         dEls.subWater.textContent = toSub(water);
-         dEls.valTotal.textContent = fmt(totalOut, digits) + ' ' + unit;
-         dEls.subTotal.textContent = toSub(totalOut);
-       } else {
-         // チェック選択なし：入力済みの原酒量を差し引き、各原酒の量と必要量を並べて表示
-         let fixedVol = 0;
-         let fixedAlc = 0;
-         const items = [];
-
-         // 原酒1の入力値（空欄なら未入力扱い）
-         const s1vRaw = String(dEls.s1Vol.value).trim();
-         const s1v = s1vRaw === '' ? null : parseFloat(s1vRaw);
-         if (s1v !== null && (!Number.isFinite(s1v) || s1v < 0)) {
-           showDError('原酒1の量は0以上の数値を入力してください。');
-           dEls.mixedSummary.classList.add('hidden');
-           return;
-         }
-         if (s1v !== null && s1v > 0) {
-           fixedVol += s1v;
-           fixedAlc += s1v * s1Abv;
-         }
-         items.push({ label: '原酒1', vol: s1v, abv: s1Abv });
-
-         for (let i = 0; i < extraSources.length; i++) {
-           const s = extraSources[i];
-           if (s.vol === '' && s.abv === '') continue;
-           const sa = parseFloat(s.abv);
-           const svRaw = String(s.vol).trim();
-           const sv = svRaw === '' ? null : parseFloat(svRaw);
-           if (!Number.isFinite(sa) || sa <= 0 || sa > 100) {
-             showDError('原酒 ' + (i + 2) + ' の度数（0より大きく100以下）を入力してください。');
-             dEls.mixedSummary.classList.add('hidden');
-             return;
-           }
-           if (sv !== null && (!Number.isFinite(sv) || sv < 0)) {
-             showDError('原酒 ' + (i + 2) + ' の量は0以上の数値を入力してください。');
-             dEls.mixedSummary.classList.add('hidden');
-             return;
-           }
-           if (sv !== null && sv > 0) {
-             fixedVol += sv;
-             fixedAlc += sv * sa;
-           }
-           items.push({ label: '原酒' + (i + 2), vol: sv, abv: sa });
-         }
-
-         if (fixedAlc > targetAlc) {
-           showDError('入力済みの原酒のアルコール量だけで目標量を超えています。量を減らしてください。');
-           dEls.mixedSummary.classList.add('hidden');
-           return;
-         }
-
-         const remAlc = targetAlc - fixedAlc;
-         const autoItems = items.filter(function (it) { return it.vol === null; });
-         const displayLines = items.map(function (it) {
-           if (it.vol !== null) {
-             return it.label + ': ' + fmt(it.vol, digits) + ' ' + unit;
-           }
-           const soloNeed = remAlc / it.abv;
-           return it.label + ': ' + fmt(soloNeed, digits) + ' ' + unit;
-         });
-
-         const totalNeededSrc = autoItems.length > 0
-           ? fixedVol + (remAlc / autoItems[0].abv)
-           : fixedVol;
-         const water = totalOut - totalNeededSrc;
-
-         if (water < 0) {
-           showDError('原酒の合計量が目標の出来上がり量を超えています。');
-           dEls.mixedSummary.classList.add('hidden');
-           return;
-         }
-
-         dEls.mixedSummary.textContent = '入力済み原酒計 ' + fmt(fixedVol, digits) + ' ' + unit;
-         dEls.mixedSummary.classList.remove('hidden');
-
-         dEls.lblSource.textContent = '各原酒の量';
-         dEls.lblWater.textContent = '加える水の量';
-         dEls.lblTotal.textContent = dMode === 'bottle' ? '瓶詰め合計目標量' : '出来上がり総量';
-
-         dEls.valSource.textContent = autoItems.length > 1
-           ? '各原酒単体で算出'
-           : fmt(totalNeededSrc, digits) + ' ' + unit;
-         dEls.subSource.textContent = displayLines.join(' ／ ');
-         dEls.valWater.textContent = fmt(water, digits) + ' ' + unit;
-         dEls.subWater.textContent = toSub(water);
-         dEls.valTotal.textContent = fmt(totalOut, digits) + ' ' + unit;
-         dEls.subTotal.textContent = toSub(totalOut);
-       }
-     }
-
-     // 加水イベント
-     dEls.subBtns.forEach(function (btn) {
-       btn.addEventListener('click', function () {
-         dMode = btn.dataset.dmode;
-         dEls.subBtns.forEach(function (b) {
-           const active = b === btn;
-           b.classList.toggle('active', active);
-           b.setAttribute('aria-selected', String(active));
-         });
-         applyDilutionDefaults(dMode);
-       });
-     });
-
-     dEls.unit.addEventListener('change', function () {
-       syncDUnitLabels();
-       renderExtraSources();
-       calculateDilution();
-     });
-
-     [dEls.targetVol, dEls.count720, dEls.count1800, dEls.targetAbv, dEls.s1Vol, dEls.s1Abv].forEach(function (el) {
-       el.addEventListener('input', calculateDilution);
-     });
-
-     dEls.solve1Wrap.querySelector('input[type="radio"]').addEventListener('change', function () {
-       solveTarget = 0;
-       renderExtraSources();
-       calculateDilution();
-     });
-
-     dEls.addBtn.addEventListener('click', function () {
-       if (extraSources.length >= 2) return;
-       extraSources.push({ id: nextExtraId++, vol: '', abv: '' });
-       renderExtraSources();
-       calculateDilution();
-     });
-
-     dEls.addBottleBtn.addEventListener('click', function () {
-       customBottles.push({ id: nextBottleId++, ml: '500', count: '0' });
-       renderCustomBottles();
-       calculateDilution();
-     });
-
-     dEls.copyBtn.addEventListener('click', function () {
-       if (!dEls.error.classList.contains('hidden')) {
-         showToast('入力値を確認してください');
-         return;
-       }
-       const names = { source: '原酒量から', target: '目標量から', bottle: '瓶の本数から' };
-       copyText([
-         '【焼酎 加水計算】' + names[dMode],
-         '目標度数: ' + dEls.targetAbv.value + '度',
-         dEls.lblSource.textContent + ': ' + dEls.valSource.textContent,
-         dEls.lblWater.textContent + ': ' + dEls.valWater.textContent,
-         dEls.lblTotal.textContent + ': ' + dEls.valTotal.textContent
-       ].join('\n'));
-     });
-
-     dEls.resetBtn.addEventListener('click', function () {
-       extraSources = [];
-       solveTarget = 0;
-       customBottles = [];
-       applyDilutionDefaults(dMode);
-       showToast('初期値に戻しました');
-     });
-
-     /* =====================================================================
-        大タブ2：ブレンド計算
-     ===================================================================== */
-     const B_CONFIG = {
-       mix: '2つのお酒（元の酒と加える酒）を混ぜ合わせた時の「合計量」と「ブレンド後の度数」を求めます。',
-       addedAbv: '元の酒に別の酒を加えた後の合計量と度数から、「加えた酒の量」と「度数」を逆算します。',
-       addedVol: '元の酒と加える酒の度数から、目標度数にするための「必要な追加量」と「合計量」を逆算します。'
-     };
-
-     let blendMode = 'mix';
-     const distillToggleBar = document.getElementById('distill-toggle-bar');
-     const distillSwitch = document.getElementById('distillSwitch');
-     const blendStandardView = document.getElementById('blend-standard-view');
-     const blendDistillView = document.getElementById('blend-distill-view');
-
-     const bEls = {
-       subBtns: document.querySelectorAll('[data-bmode]'),
-       desc: document.getElementById('b-desc'),
-       unit: document.getElementById('bUnit'),
-       unitLabels: document.querySelectorAll('.b-unit-label'),
-       formMix: document.getElementById('b-form-mix'),
-       formAddedAbv: document.getElementById('b-form-addedAbv'),
-       formAddedVol: document.getElementById('b-form-addedVol'),
-       mixVolA: document.getElementById('mixVolA'),
-       mixAbvA: document.getElementById('mixAbvA'),
-       mixVolB: document.getElementById('mixVolB'),
-       mixAbvB: document.getElementById('mixAbvB'),
-       revVolBase: document.getElementById('revVolBase'),
-       revAbvBase: document.getElementById('revAbvBase'),
-       revVolTotal: document.getElementById('revVolTotal'),
-       revAbvTotal: document.getElementById('revAbvTotal'),
-       tgtVolBase: document.getElementById('tgtVolBase'),
-       tgtAbvBase: document.getElementById('tgtAbvBase'),
-       tgtAbvAdd: document.getElementById('tgtAbvAdd'),
-       tgtAbvGoal: document.getElementById('tgtAbvGoal'),
-       error: document.getElementById('bError'),
-       lblPrimary: document.getElementById('b-lbl-primary'),
-       subPrimary: document.getElementById('b-sub-primary'),
-       valPrimary: document.getElementById('b-val-primary'),
-       lblSecondary: document.getElementById('b-lbl-secondary'),
-       subSecondary: document.getElementById('b-sub-secondary'),
-       valSecondary: document.getElementById('b-val-secondary'),
-       copyBtn: document.getElementById('bCopyBtn'),
-       resetBtn: document.getElementById('bResetBtn')
-     };
-
-     function syncBlendView() {
-       const isAddedAbv = blendMode === 'addedAbv';
-       distillToggleBar.classList.toggle('hidden', !isAddedAbv);
-       const showDistill = isAddedAbv && distillSwitch.checked;
-       blendStandardView.classList.toggle('hidden', showDistill);
-       blendDistillView.classList.toggle('hidden', !showDistill);
-       updateFooterFormula();
-     }
-
-     function showBError(msg) {
-       bEls.error.textContent = msg;
-       bEls.error.classList.remove('hidden');
-       bEls.valPrimary.textContent = '-';
-       bEls.valSecondary.textContent = '-';
-       bEls.subPrimary.textContent = '';
-       bEls.subSecondary.textContent = '';
-     }
-
-     function clearBError() {
-       bEls.error.textContent = '';
-       bEls.error.classList.add('hidden');
-     }
-
-     function applyBlendDefaults(mode) {
-       bEls.desc.textContent = B_CONFIG[mode];
-       bEls.unit.value = 'L';
-       bEls.unitLabels.forEach(function (el) { el.textContent = 'L'; });
-       bEls.formMix.classList.toggle('hidden', mode !== 'mix');
-       bEls.formAddedAbv.classList.toggle('hidden', mode !== 'addedAbv');
-       bEls.formAddedVol.classList.toggle('hidden', mode !== 'addedVol');
-
-       if (mode === 'mix') {
-         bEls.mixVolA.value = '240'; bEls.mixAbvA.value = '17.6';
-         bEls.mixVolB.value = '134'; bEls.mixAbvB.value = '15.6';
-       } else if (mode === 'addedAbv') {
-         bEls.revVolBase.value = '120'; bEls.revAbvBase.value = '44.7';
-         bEls.revVolTotal.value = '254'; bEls.revAbvTotal.value = '44.5';
-       } else {
-         bEls.tgtVolBase.value = '120'; bEls.tgtAbvBase.value = '44.7';
-         bEls.tgtAbvAdd.value = '25.0'; bEls.tgtAbvGoal.value = '35.0';
-       }
-       syncBlendView();
-       calculateBlend();
-     }
-
-     function calculateBlend() {
-       clearBError();
-       const unit = bEls.unit.value;
-       const digits = unit === 'L' ? 2 : 0;
-       const toSub = function (v) {
-         return unit === 'L' ? fmt(v * 1000, 0) + ' ml' : fmt(v / 1000, 2) + ' L';
-       };
-
-       if (blendMode === 'mix') {
-         const vA = parseNum(bEls.mixVolA), aA = parseNum(bEls.mixAbvA);
-         const vB = parseNum(bEls.mixVolB), aB = parseNum(bEls.mixAbvB);
-         if ([vA, aA, vB, aB].some(function (n) { return n === null || n < 0; })) {
-           showBError('すべての項目に0以上の数値を入力してください。'); return;
-         }
-         const tot = vA + vB;
-         if (tot <= 0) { showBError('量を0より大きく入力してください。'); return; }
-         if (aA > 100 || aB > 100) { showBError('度数は0〜100の範囲で入力してください。'); return; }
-         const resAbv = (vA * aA + vB * aB) / tot;
-
-         bEls.lblPrimary.textContent = 'ブレンド後の度数';
-         bEls.valPrimary.textContent = fmt(resAbv, 2) + ' 度';
-         bEls.subPrimary.textContent = '（小数第2位まで表示）';
-         bEls.lblSecondary.textContent = 'ブレンド後の合計量';
-         bEls.valSecondary.textContent = fmt(tot, digits) + ' ' + unit;
-         bEls.subSecondary.textContent = toSub(tot);
-
-       } else if (blendMode === 'addedAbv') {
-         const vB = parseNum(bEls.revVolBase), aB = parseNum(bEls.revAbvBase);
-         const vT = parseNum(bEls.revVolTotal), aT = parseNum(bEls.revAbvTotal);
-         if ([vB, aB, vT, aT].some(function (n) { return n === null || n < 0; })) {
-           showBError('すべての項目に0以上の数値を入力してください。'); return;
-         }
-         if (aB > 100 || aT > 100) { showBError('度数は0〜100の範囲で入力してください。'); return; }
-         if (vT <= vB) { showBError('ブレンド後の合計量は、元の酒の量より大きい値を入力してください。'); return; }
-
-         const addVol = vT - vB;
-         const addAbv = (vT * aT - vB * aB) / addVol;
-         if (addAbv < 0 || addAbv > 100) {
-           showBError('計算された度数が「' + fmt(addAbv, 2) + '度」となり0〜100の範囲外です。'); return;
-         }
-
-         bEls.lblPrimary.textContent = '加えた酒の度数';
-         bEls.valPrimary.textContent = fmt(addAbv, 2) + ' 度';
-         bEls.subPrimary.textContent = '（小数第2位まで表示）';
-         bEls.lblSecondary.textContent = '加えた酒の量';
-         bEls.valSecondary.textContent = fmt(addVol, digits) + ' ' + unit;
-         bEls.subSecondary.textContent = toSub(addVol);
-
-       } else {
-         const vB = parseNum(bEls.tgtVolBase), aB = parseNum(bEls.tgtAbvBase);
-         const aA = parseNum(bEls.tgtAbvAdd), aG = parseNum(bEls.tgtAbvGoal);
-         if ([vB, aB, aA, aG].some(function (n) { return n === null || n < 0; })) {
-           showBError('すべての項目に0以上の数値を入力してください。'); return;
-         }
-         if (vB <= 0) { showBError('元の酒の量は0より大きい値を入力してください。'); return; }
-         if (aB > 100 || aA > 100 || aG > 100) { showBError('度数は0〜100の範囲で入力してください。'); return; }
-         if (aB === aA) { showBError('元の酒と加える酒の度数が同じため調整できません。'); return; }
-         const minA = Math.min(aB, aA), maxA = Math.max(aB, aA);
-         if (aG <= minA || aG >= maxA) {
-           showBError('目標度数は ' + minA + '〜' + maxA + ' の間で入力してください。'); return;
-         }
-         const addVol = vB * (aG - aB) / (aA - aG);
-         const totVol = vB + addVol;
-
-         bEls.lblPrimary.textContent = '加える酒の必要量';
-         bEls.valPrimary.textContent = fmt(addVol, digits) + ' ' + unit;
-         bEls.subPrimary.textContent = toSub(addVol);
-         bEls.lblSecondary.textContent = 'ブレンド後の合計量';
-         bEls.valSecondary.textContent = fmt(totVol, digits) + ' ' + unit;
-         bEls.subSecondary.textContent = toSub(totVol);
-       }
-     }
-
-     bEls.subBtns.forEach(function (btn) {
-       btn.addEventListener('click', function () {
-         blendMode = btn.dataset.bmode;
-         bEls.subBtns.forEach(function (b) {
-           const active = b === btn;
-           b.classList.toggle('active', active);
-           b.setAttribute('aria-selected', String(active));
-         });
-         applyBlendDefaults(blendMode);
-       });
-     });
-
-     distillSwitch.addEventListener('change', syncBlendView);
-
-     bEls.unit.addEventListener('change', function () {
-       const u = bEls.unit.value;
-       bEls.unitLabels.forEach(function (el) { el.textContent = u; });
-       calculateBlend();
-     });
-
-     [
-       bEls.mixVolA, bEls.mixAbvA, bEls.mixVolB, bEls.mixAbvB,
-       bEls.revVolBase, bEls.revAbvBase, bEls.revVolTotal, bEls.revAbvTotal,
-       bEls.tgtVolBase, bEls.tgtAbvBase, bEls.tgtAbvAdd, bEls.tgtAbvGoal
-     ].forEach(function (el) {
-       el.addEventListener('input', calculateBlend);
-     });
-
-     bEls.copyBtn.addEventListener('click', function () {
-       if (!bEls.error.classList.contains('hidden')) {
-         showToast('入力値を確認してください'); return;
-       }
-       const names = { mix: 'ブレンド後の度数', addedAbv: '加えた酒の度数逆算', addedVol: '目標度数の追加量逆算' };
-       copyText([
-         '【焼酎 ブレンド計算】' + names[blendMode],
-         bEls.lblPrimary.textContent + ': ' + bEls.valPrimary.textContent,
-         bEls.lblSecondary.textContent + ': ' + bEls.valSecondary.textContent
-       ].join('\n'));
-     });
-
-     bEls.resetBtn.addEventListener('click', function () {
-       applyBlendDefaults(blendMode);
-       showToast('初期値に戻しました');
-     });
-
-     /* =====================================================================
-        蒸留モード（1〜3回目 双方向自動計算）
-     ===================================================================== */
-     const distEls = {
-       d1Vol: document.getElementById('dist1Vol'),
-       d1Abv: document.getElementById('dist1Abv'),
-       d2TV: document.getElementById('dist2TotalVol'),
-       d2TA: document.getElementById('dist2TotalAbv'),
-       d2SV: document.getElementById('dist2SingleVol'),
-       d2SA: document.getElementById('dist2SingleAbv'),
-       d2Err: document.getElementById('dist2Error'),
-       d3TV: document.getElementById('dist3TotalVol'),
-       d3TA: document.getElementById('dist3TotalAbv'),
-       d3SV: document.getElementById('dist3SingleVol'),
-       d3SA: document.getElementById('dist3SingleAbv'),
-       d3Err: document.getElementById('dist3Error'),
-       copyBtn: document.getElementById('distCopyBtn'),
-       resetBtn: document.getElementById('distResetBtn')
-     };
-
-     const distDir = { r2V: 'total', r2A: 'total', r3V: 'total', r3A: 'total' };
-
-     function setAutoFlag(id, isAuto) {
-       const wrap = document.getElementById('wrap-' + id);
-       const badge = document.getElementById('badge-' + id);
-       if (wrap) wrap.classList.toggle('auto-box', isAuto);
-       if (badge) badge.classList.toggle('hidden', !isAuto);
-     }
-
-     function calcDistStep(step, prevVol, prevAbv) {
-       const is2 = step === 2;
-       const tvEl = is2 ? distEls.d2TV : distEls.d3TV;
-       const taEl = is2 ? distEls.d2TA : distEls.d3TA;
-       const svEl = is2 ? distEls.d2SV : distEls.d3SV;
-       const saEl = is2 ? distEls.d2SA : distEls.d3SA;
-       const errEl = is2 ? distEls.d2Err : distEls.d3Err;
-       const prefix = is2 ? 'dist2' : 'dist3';
-       const dirV = is2 ? distDir.r2V : distDir.r3V;
-       const dirA = is2 ? distDir.r2A : distDir.r3A;
-
-       setAutoFlag(prefix + 'TotalVol', false);
-       setAutoFlag(prefix + 'TotalAbv', false);
-       setAutoFlag(prefix + 'SingleVol', false);
-       setAutoFlag(prefix + 'SingleAbv', false);
-
-       const errs = [];
-       let tV = parseNum(tvEl), sV = parseNum(svEl);
-
-       if (prevVol !== null) {
-         if (dirV === 'total' && tV !== null) {
-           sV = tV - prevVol;
-           if (sV < 0) {
-             errs.push(step + '回目の累計量は前回累計（' + roundStr(prevVol) + ' L）以上にしてください。');
-             svEl.value = '';
-           } else {
-             svEl.value = roundStr(sV, 2);
-             setAutoFlag(prefix + 'SingleVol', true);
-           }
-         } else if (dirV === 'single' && sV !== null) {
-           if (sV < 0) {
-             errs.push(step + '回目の量は0以上で入力してください。');
-             tvEl.value = '';
-           } else {
-             tV = prevVol + sV;
-             tvEl.value = roundStr(tV, 2);
-             setAutoFlag(prefix + 'TotalVol', true);
-           }
-         }
-       }
-
-       let tA = parseNum(taEl), sA = parseNum(saEl);
-       if (prevVol !== null && prevAbv !== null && tV !== null && sV !== null && sV > 0 && tV > 0) {
-         if (dirA === 'total' && tA !== null) {
-           if (tA < 0 || tA > 100) {
-             errs.push('累計度数は0〜100%で入力してください。');
-             saEl.value = '';
-           } else {
-             sA = (tV * tA - prevVol * prevAbv) / sV;
-             saEl.value = roundStr(sA, 2);
-             setAutoFlag(prefix + 'SingleAbv', true);
-             if (sA < 0 || sA > 100) {
-               errs.push(step + '回目の度数が「' + fmt(sA, 2) + '%」になり範囲外です。');
-             }
-           }
-         } else if (dirA === 'single' && sA !== null) {
-           if (sA < 0 || sA > 100) {
-             errs.push(step + '回目の度数は0〜100%で入力してください。');
-             taEl.value = '';
-           } else {
-             tA = (prevVol * prevAbv + sV * sA) / tV;
-             taEl.value = roundStr(tA, 2);
-             setAutoFlag(prefix + 'TotalAbv', true);
-           }
-         }
-       }
-
-       if (errs.length > 0) {
-         errEl.textContent = errs.join(' ');
-         errEl.classList.remove('hidden');
-       } else {
-         errEl.textContent = '';
-         errEl.classList.add('hidden');
-       }
-
-       return {
-         totalVol: (tV !== null && sV !== null && sV >= 0) ? tV : null,
-         totalAbv: (tA !== null && tA >= 0 && tA <= 100) ? tA : null
-       };
-     }
-
-     function calculateDistill() {
-       const v1 = parseNum(distEls.d1Vol);
-       const a1 = parseNum(distEls.d1Abv);
-       const s2 = calcDistStep(2, v1, a1);
-       calcDistStep(3, s2.totalVol, s2.totalAbv);
-     }
-
-     function applyDistillDefaults() {
-       distEls.d1Vol.value = '120'; distEls.d1Abv.value = '44.7';
-       distEls.d2TV.value = '254'; distEls.d2TA.value = '44.5';
-       distEls.d2SV.value = ''; distEls.d2SA.value = '';
-       distEls.d3TV.value = ''; distEls.d3TA.value = '';
-       distEls.d3SV.value = ''; distEls.d3SA.value = '';
-       distDir.r2V = 'total'; distDir.r2A = 'total';
-       distDir.r3V = 'total'; distDir.r3A = 'total';
-       calculateDistill();
-     }
-
-     distEls.d1Vol.addEventListener('input', calculateDistill);
-     distEls.d1Abv.addEventListener('input', calculateDistill);
-     distEls.d2TV.addEventListener('input', function () { distDir.r2V = 'total'; calculateDistill(); });
-     distEls.d2SV.addEventListener('input', function () { distDir.r2V = 'single'; calculateDistill(); });
-     distEls.d2TA.addEventListener('input', function () { distDir.r2A = 'total'; calculateDistill(); });
-     distEls.d2SA.addEventListener('input', function () { distDir.r2A = 'single'; calculateDistill(); });
-     distEls.d3TV.addEventListener('input', function () { distDir.r3V = 'total'; calculateDistill(); });
-     distEls.d3SV.addEventListener('input', function () { distDir.r3V = 'single'; calculateDistill(); });
-     distEls.d3TA.addEventListener('input', function () { distDir.r3A = 'total'; calculateDistill(); });
-     distEls.d3SA.addEventListener('input', function () { distDir.r3A = 'single'; calculateDistill(); });
-
-     distEls.copyBtn.addEventListener('click', function () {
-       const lines = [
-         '【焼酎 蒸留モード計算結果】',
-         '1回目: ' + (distEls.d1Vol.value || '-') + ' L / ' + (distEls.d1Abv.value || '-') + ' %',
-         '2回目: 累計 ' + (distEls.d2TV.value || '-') + ' L（単回 ' + (distEls.d2SV.value || '-') + ' L）/ 累計 ' + (distEls.d2TA.value || '-') + ' %（単回 ' + (distEls.d2SA.value || '-') + ' %）'
-       ];
-       if (distEls.d3TV.value || distEls.d3SV.value) {
-         lines.push('3回目: 累計 ' + (distEls.d3TV.value || '-') + ' L（単回 ' + (distEls.d3SV.value || '-') + ' L）/ 累計 ' + (distEls.d3TA.value || '-') + ' %（単回 ' + (distEls.d3SA.value || '-') + ' %）');
-       }
-       copyText(lines.join('\n'));
-     });
-
-     distEls.resetBtn.addEventListener('click', function () {
-       applyDistillDefaults();
-       showToast('蒸留データを初期値に戻しました');
-     });
-
-     // 初期起動
-     applyDilutionDefaults('source');
-     applyBlendDefaults('mix');
-     applyDistillDefaults();
-   })();
- </script>
+  <div class="app">
+    <!-- ヘッダー -->
+    <header class="header">
+      <div>
+        <h1>焼酎 加水・ブレンド計算</h1>
+        <p>割水・調合・蒸留を双方向に計算</p>
+      </div>
+      <div class="header-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+        </svg>
+      </div>
+    </header>
+
+    <!-- 最上部 大タブ -->
+    <nav class="main-tabs" role="tablist" aria-label="機能切り替え">
+      <button type="button" class="main-tab-btn active" data-main="dilution" role="tab" aria-selected="true">加水計算</button>
+      <button type="button" class="main-tab-btn" data-main="blend" role="tab" aria-selected="false">ブレンド計算</button>
+    </nav>
+
+    <!-- ================================================================
+         大タブ1：加水計算
+    ================================================================ -->
+    <main id="panel-dilution" class="card">
+      <div class="sub-tabs" role="tablist" aria-label="加水計算モード">
+        <button type="button" class="sub-tab-btn active" data-dmode="source" role="tab" aria-selected="true">原酒量から</button>
+        <button type="button" class="sub-tab-btn" data-dmode="target" role="tab" aria-selected="false">目標量から</button>
+        <button type="button" class="sub-tab-btn" data-dmode="bottle" role="tab" aria-selected="false">瓶の本数から</button>
+      </div>
+
+      <div class="card-body">
+        <p id="d-desc" class="desc">原酒に加水し、指定の度数にするための「水量」と「総量」を求めます。</p>
+
+        <!-- 単位切替（瓶の本数タブはL固定のため非表示） -->
+        <div id="d-unit-bar" class="unit-bar">
+          <label for="dUnit">容量の単位</label>
+          <select id="dUnit" class="unit-select">
+            <option value="L" selected>L</option>
+            <option value="ml">ml</option>
+          </select>
+        </div>
+
+        <!-- 目標量（目標量からタブ用） -->
+        <div id="d-target-vol-wrap" class="field hidden">
+          <label class="field-label" for="dTargetVol">目標の出来上がり量</label>
+          <div class="input-wrap">
+            <input id="dTargetVol" type="number" inputmode="decimal" step="any" min="0" value="420" />
+            <span class="unit-tag d-unit-label">L</span>
+          </div>
+        </div>
+
+        <!-- 瓶の本数（瓶の本数からタブ用） -->
+        <div id="d-bottle-wrap" class="hidden">
+          <div class="grid-2 field">
+            <div>
+              <label class="field-label" for="dCount720">四合瓶 (720ml)</label>
+              <div class="input-wrap">
+                <input id="dCount720" type="number" inputmode="decimal" step="1" min="0" value="100" />
+                <span class="unit-tag">本</span>
+              </div>
+            </div>
+            <div>
+              <label class="field-label" for="dCount1800">一升瓶 (1.8L)</label>
+              <div class="input-wrap">
+                <input id="dCount1800" type="number" inputmode="decimal" step="1" min="0" value="50" />
+                <span class="unit-tag">本</span>
+              </div>
+            </div>
+          </div>
+          <!-- 追加の多種瓶 -->
+          <div id="d-custom-bottles-list"></div>
+          <div class="add-source-row" style="margin-bottom:10px;">
+            <button type="button" id="dAddBottleBtn" class="btn-dashed">＋ 他の容量の瓶を追加</button>
+          </div>
+          <div class="field">
+            <div class="summary-chip" id="dBottleTotalChip" style="display:inline-block;">合計目標量：162.00 L</div>
+          </div>
+        </div>
+
+        <!-- 目標の度数（全サブタブ共通） -->
+        <div class="field">
+          <label class="field-label" for="dTargetAbv">目標の度数</label>
+          <div class="input-wrap">
+            <input id="dTargetAbv" type="number" inputmode="decimal" step="0.1" min="0" max="100" value="25.2" />
+            <span class="unit-tag">度</span>
+          </div>
+        </div>
+
+        <!-- 原酒 カード -->
+        <div class="sub-card">
+          <div class="sub-card-head">
+            <span class="sub-card-title">原酒</span>
+          </div>
+          <div id="d-source-grid" class="grid-2">
+            <div id="d-s1-vol-field">
+              <label class="field-label" for="dS1Vol">量</label>
+              <div id="d-s1-vol-wrap" class="input-wrap">
+                <input id="dS1Vol" type="number" inputmode="decimal" step="any" min="0" value="360" />
+                <span class="unit-tag d-unit-label">L</span>
+              </div>
+            </div>
+            <div id="d-s1-abv-field">
+              <label class="field-label" for="dS1Abv">度数</label>
+              <div class="input-wrap">
+                <input id="dS1Abv" type="number" inputmode="decimal" step="0.1" min="0" max="100" value="44.8" />
+                <span class="unit-tag">度</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- エラー表示 -->
+        <div id="dError" class="error-box hidden" role="alert"></div>
+
+        <!-- 計算結果 -->
+        <div class="results">
+          <h2 class="results-title">計算結果</h2>
+          <div id="d-row-source" class="result-row">
+            <div>
+              <span id="d-lbl-source" class="result-label">使用する原酒量</span>
+              <span id="d-sub-source" class="result-sub"></span>
+            </div>
+            <span id="d-val-source" class="result-val">-</span>
+          </div>
+          <div id="d-row-water" class="result-row highlight">
+            <div>
+              <span id="d-lbl-water" class="result-label">加える水の量</span>
+              <span id="d-sub-water" class="result-sub"></span>
+            </div>
+            <span id="d-val-water" class="result-val">-</span>
+          </div>
+          <div id="d-row-total" class="result-row">
+            <div>
+              <span id="d-lbl-total" class="result-label">出来上がり総量</span>
+              <span id="d-sub-total" class="result-sub"></span>
+            </div>
+            <span id="d-val-total" class="result-val">-</span>
+          </div>
+
+          <div class="actions">
+            <button type="button" id="dCopyBtn" class="btn-primary">計算結果をコピー</button>
+            <button type="button" id="dResetBtn" class="btn-secondary">リセット</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ================================================================
+         大タブ2：ブレンド計算
+    ================================================================ -->
+    <section id="panel-blend" class="card hidden" aria-label="ブレンド計算">
+      <div class="sub-tabs" role="tablist" aria-label="ブレンド計算モード">
+        <button type="button" class="sub-tab-btn active" data-bmode="mix" role="tab" aria-selected="true">ブレンド後の<br />度数</button>
+        <button type="button" class="sub-tab-btn" data-bmode="addedAbv" role="tab" aria-selected="false">加えた酒の<br />度数逆算</button>
+        <button type="button" class="sub-tab-btn" data-bmode="addedVol" role="tab" aria-selected="false">目標度数の<br />追加量逆算</button>
+      </div>
+
+      <div class="card-body">
+        <!-- 蒸留トグルスイッチ（加えた酒の度数逆算のみ表示） -->
+        <div id="distill-toggle-bar" class="toggle-bar hidden">
+          <div class="toggle-bar-info">
+            <strong>蒸留</strong>
+            <span>1〜3回目の累計・単回を双方向計算</span>
+          </div>
+          <label class="switch" aria-label="蒸留モード切替">
+            <input type="checkbox" id="distillSwitch" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <!-- 通常ブレンド計算エリア -->
+        <div id="blend-standard-view">
+          <p id="b-desc" class="desc">2つのお酒（元の酒と加える酒）を混ぜ合わせた時の「合計量」と「ブレンド後の度数」を求めます。</p>
+
+          <div class="unit-bar">
+            <label for="bUnit">容量の単位</label>
+            <select id="bUnit" class="unit-select">
+              <option value="L" selected>L</option>
+              <option value="ml">ml</option>
+            </select>
+          </div>
+
+          <!-- ブレンド1：ブレンド後の度数 -->
+          <div id="b-form-mix">
+            <div class="sub-card">
+              <div class="sub-card-head"><span class="sub-card-title">元の酒</span></div>
+              <div class="grid-2">
+                <div>
+                  <label class="field-label" for="mixVolA">量</label>
+                  <div class="input-wrap">
+                    <input id="mixVolA" type="number" inputmode="decimal" step="any" min="0" value="240" />
+                    <span class="unit-tag b-unit-label">L</span>
+                  </div>
+                </div>
+                <div>
+                  <label class="field-label" for="mixAbvA">度数</label>
+                  <div class="input-wrap">
+                    <input id="mixAbvA" type="number" inputmode="decimal" step="0.1" min="0" max="100" value="17.6" />
+                    <span class="unit-tag">度</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sub-card">
+              <div class="sub-card-head"><span class="sub-card-title">加える酒</span></div>
+              <div class="grid-2">
+                <div>
+                  <label class="field-label" for="mixVolB">量</label>
+                  <div class="input-wrap">
+                    <input id="mixVolB" type="number" inputmode="decimal" step="any" min="0" value="134" />
+                    <span class="unit-tag b-unit-label">L</span>
+                  </div>
+                </div>
+                <div>
+                  <label class="field-label" for="mixAbvB">度数</label>
+                  <div class="input-wrap">
+                    <input id="mixAbvB" type="number" inputmode="decimal" step="0.1" min="0" max="100" value="15.6" />
+                    <span class="unit-tag">度</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ブレンド2：加えた酒の度数逆算 -->
+          <div id="b-form-addedAbv" class="hidden">
+            <div class="sub-card">
+              <div class="sub-card-head"><span class="sub-card-title">元の酒</span></div>
+              <div class="grid-2">
+                <div>
+                  <label class="field-label" for="revVolBase">量</label>
+                  <div class="input-wrap">
+                    <input id="revVolBase" type="number" inputmode="decimal" step="any" min="0" value="120" />
+                    <span class="unit-tag b-unit-label">L</span>
+                  </div>
+                </div>
+                <div>
+                  <label class="field-label" for="revAbvBase">度数</label>
+                  <div class="input-wrap">
+                    <input id="revAbvBase" type="number" inputmode="decimal" step="0.1" min="0" max="100" value="44.7" />
+                    <span class="unit-tag">度</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sub-card">
+              <div class="sub-card-head"><span class="sub-card-title">ブレンド後の合計</span></div>
+              <div class="grid-2">
+                <div>
+                  <label class="field-label" for="revVolTotal">合計量</label>
+                  <div class="input-wrap">
+                    <input id="revVolTotal" type="number" inputmode="decimal" step="any" min="0" value="254" />
+                    <span class="unit-tag b-unit-label">L</span>
+                  </div>
+                </div>
+                <div>
+                  <label class="field-label" for="revAbvTotal">度数</label>
+                  <div class="input-wrap">
+                    <input id="revAbvTotal" type="number" inputmode="decimal" step="0.1" min="0" max="100" value="44.5" />
+                    <span class="unit-tag">度</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ブレンド3：目標度数の追加量逆算 -->
+          <div id="b-form-addedVol" class="hidden">
+            <div class="sub-card">
+              <div class="sub-card-head"><span class="sub-card-title">元の酒</span></div>
+              <div class="grid-2">
+                <div>
+                  <label class="field-label" for="tgtVolBase">量</label>
+                  <div class="input-wrap">
+                    <input id="tgtVolBase" type="number" inputmode="decimal" step="any" min="0" value="120" />
+                    <span class="unit-tag b-unit-label">L</span>
+                  </div>
+                </div>
+                <div>
+                  <label class="field-label" for="tgtAbvBase">度数</label>
+                  <div class="input-wrap">
+                    <input id="tgtAbvBase" type="number" inputmode="decimal" step="0.1" min="0" max="100" value="44.7" />
+                    <span class="unit-tag">度</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2 field">
+              <div>
+                <label class="field-label" for="tgtAbvAdd">加える酒の度数</label>
+                <div class="input-wrap">
+                  <input id="tgtAbvAdd" type="number" inputmode="decimal" step="0.1" min="0" max="100" value="25.0" />
+                  <span class="unit-tag">度</span>
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="tgtAbvGoal">目標の度数</label>
+                <div class="input-wrap">
+                  <input id="tgtAbvGoal" type="number" inputmode="decimal" step="0.1" min="0" max="100" value="35.0" />
+                  <span class="unit-tag">度</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="bError" class="error-box hidden" role="alert"></div>
+
+          <div class="results">
+            <h2 class="results-title">計算結果</h2>
+            <div class="result-row highlight">
+              <div>
+                <span id="b-lbl-primary" class="result-label">ブレンド後の度数</span>
+                <span id="b-sub-primary" class="result-sub"></span>
+              </div>
+              <span id="b-val-primary" class="result-val">-</span>
+            </div>
+            <div class="result-row">
+              <div>
+                <span id="b-lbl-secondary" class="result-label">合計量</span>
+                <span id="b-sub-secondary" class="result-sub"></span>
+              </div>
+              <span id="b-val-secondary" class="result-val">-</span>
+            </div>
+
+            <div class="actions">
+              <button type="button" id="bCopyBtn" class="btn-primary">計算結果をコピー</button>
+              <button type="button" id="bResetBtn" class="btn-secondary">リセット</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 蒸留モード専用ビュー -->
+        <div id="blend-distill-view" class="hidden">
+          <p class="desc">累計（L / %）と単回（L / %）のどちらに入力しても、もう片方を自動で双方向計算します。</p>
+
+          <!-- 蒸留1回目 -->
+          <div class="sub-card">
+            <div class="sub-card-head">
+              <span class="sub-card-title"><span class="step-badge">1</span>蒸留1回目</span>
+              <span style="font-size:0.72rem;color:var(--muted);">基準値</span>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label class="field-label" for="dist1Vol">取れた量</label>
+                <div class="input-wrap">
+                  <input id="dist1Vol" type="number" inputmode="decimal" step="any" min="0" value="120" />
+                  <span class="unit-tag">L</span>
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="dist1Abv">度数</label>
+                <div class="input-wrap">
+                  <input id="dist1Abv" type="number" inputmode="decimal" step="0.01" min="0" max="100" value="44.7" />
+                  <span class="unit-tag">%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 蒸留2回目 -->
+          <div class="sub-card">
+            <div class="sub-card-head">
+              <span class="sub-card-title"><span class="step-badge">2</span>蒸留2回目</span>
+              <span style="font-size:0.72rem;color:var(--muted);">累計 ⇔ 単回</span>
+            </div>
+            <div class="grid-2 field">
+              <div>
+                <div class="label-row">
+                  <label for="dist2TotalVol">累計</label>
+                  <span id="badge-dist2TotalVol" class="auto-badge hidden">自動</span>
+                </div>
+                <div id="wrap-dist2TotalVol" class="input-wrap">
+                  <input id="dist2TotalVol" type="number" inputmode="decimal" step="any" min="0" placeholder="計" value="254" />
+                  <span class="unit-tag">L</span>
+                </div>
+              </div>
+              <div>
+                <div class="label-row">
+                  <label for="dist2TotalAbv">累計度数</label>
+                  <span id="badge-dist2TotalAbv" class="auto-badge hidden">自動</span>
+                </div>
+                <div id="wrap-dist2TotalAbv" class="input-wrap">
+                  <input id="dist2TotalAbv" type="number" inputmode="decimal" step="0.01" min="0" max="100" placeholder="累計" value="44.5" />
+                  <span class="unit-tag">%</span>
+                </div>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div>
+                <div class="label-row">
+                  <label for="dist2SingleVol">2回目の量</label>
+                  <span id="badge-dist2SingleVol" class="auto-badge hidden">自動</span>
+                </div>
+                <div id="wrap-dist2SingleVol" class="input-wrap">
+                  <input id="dist2SingleVol" type="number" inputmode="decimal" step="any" min="0" placeholder="単回" />
+                  <span class="unit-tag">L</span>
+                </div>
+              </div>
+              <div>
+                <div class="label-row">
+                  <label for="dist2SingleAbv">2回目の度数</label>
+                  <span id="badge-dist2SingleAbv" class="auto-badge hidden">自動</span>
+                </div>
+                <div id="wrap-dist2SingleAbv" class="input-wrap">
+                  <input id="dist2SingleAbv" type="number" inputmode="decimal" step="0.01" min="0" max="100" placeholder="単回" />
+                  <span class="unit-tag">%</span>
+                </div>
+              </div>
+            </div>
+            <div id="dist2Error" class="error-box hidden" style="margin:10px 0 0;"></div>
+          </div>
+
+          <!-- 蒸留3回目 -->
+          <div class="sub-card">
+            <div class="sub-card-head">
+              <span class="sub-card-title"><span class="step-badge">3</span>蒸留3回目</span>
+              <span style="font-size:0.72rem;color:var(--muted);">累計 ⇔ 単回</span>
+            </div>
+            <div class="grid-2 field">
+              <div>
+                <div class="label-row">
+                  <label for="dist3TotalVol">累計</label>
+                  <span id="badge-dist3TotalVol" class="auto-badge hidden">自動</span>
+                </div>
+                <div id="wrap-dist3TotalVol" class="input-wrap">
+                  <input id="dist3TotalVol" type="number" inputmode="decimal" step="any" min="0" placeholder="計" />
+                  <span class="unit-tag">L</span>
+                </div>
+              </div>
+              <div>
+                <div class="label-row">
+                  <label for="dist3TotalAbv">累計度数</label>
+                  <span id="badge-dist3TotalAbv" class="auto-badge hidden">自動</span>
+                </div>
+                <div id="wrap-dist3TotalAbv" class="input-wrap">
+                  <input id="dist3TotalAbv" type="number" inputmode="decimal" step="0.01" min="0" max="100" placeholder="累計" />
+                  <span class="unit-tag">%</span>
+                </div>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div>
+                <div class="label-row">
+                  <label for="dist3SingleVol">3回目の量</label>
+                  <span id="badge-dist3SingleVol" class="auto-badge hidden">自動</span>
+                </div>
+                <div id="wrap-dist3SingleVol" class="input-wrap">
+                  <input id="dist3SingleVol" type="number" inputmode="decimal" step="any" min="0" placeholder="単回" />
+                  <span class="unit-tag">L</span>
+                </div>
+              </div>
+              <div>
+                <div class="label-row">
+                  <label for="dist3SingleAbv">3回目の度数</label>
+                  <span id="badge-dist3SingleAbv" class="auto-badge hidden">自動</span>
+                </div>
+                <div id="wrap-dist3SingleAbv" class="input-wrap">
+                  <input id="dist3SingleAbv" type="number" inputmode="decimal" step="0.01" min="0" max="100" placeholder="単回" />
+                  <span class="unit-tag">%</span>
+                </div>
+              </div>
+            </div>
+            <div id="dist3Error" class="error-box hidden" style="margin:10px 0 0;"></div>
+          </div>
+
+          <div class="actions">
+            <button type="button" id="distCopyBtn" class="btn-primary">計算結果をコピー</button>
+            <button type="button" id="distResetBtn" class="btn-secondary">リセット</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <p>※ アルコールと水の体積収縮は未反映のため、タンク仕込み時は目盛り確認を推奨</p>
+      <p id="footer-formula">計算式：原酒量 × 原酒度数 ＝ 出来上がり量 × 目標度数</p>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">コピーしました</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function fmt(val, digits) {
+        const d = typeof digits === 'number' ? digits : 2;
+        if (!Number.isFinite(val)) return '-';
+        const rounded = Number(val.toFixed(d));
+        return rounded.toLocaleString('ja-JP', {
+          minimumFractionDigits: d > 0 ? Math.min(d, 2) : 0,
+          maximumFractionDigits: d
+        });
+      }
+
+      function roundStr(val, digits) {
+        const d = typeof digits === 'number' ? digits : 2;
+        if (!Number.isFinite(val)) return '';
+        return String(Number(val.toFixed(d)));
+      }
+
+      function parseNum(el) {
+        if (!el) return null;
+        const raw = String(el.value).trim();
+        if (raw === '') return null;
+        const n = parseFloat(raw);
+        return Number.isFinite(n) ? n : null;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove('show');
+        }, 1800);
+      }
+
+      function copyFallback(text) {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.top = '-9999px';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.focus();
+        area.select();
+        try {
+          const ok = document.execCommand('copy');
+          showToast(ok ? '計算結果をコピーしました' : 'コピーできませんでした');
+        } catch (e) {
+          showToast('コピーできませんでした');
+        } finally {
+          document.body.removeChild(area);
+        }
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast('計算結果をコピーしました');
+          }).catch(function () {
+            copyFallback(text);
+          });
+        } else {
+          copyFallback(text);
+        }
+      }
+
+      /* 大タブ切替 */
+      const mainTabBtns = document.querySelectorAll('.main-tab-btn');
+      const panelDilution = document.getElementById('panel-dilution');
+      const panelBlend = document.getElementById('panel-blend');
+      const footerFormula = document.getElementById('footer-formula');
+
+      function updateFooterFormula() {
+        const isBlend = !panelBlend.classList.contains('hidden');
+        if (!isBlend) {
+          footerFormula.textContent = '計算式：原酒量 × 原酒度数 ＝ 出来上がり量 × 目標度数';
+        } else if (blendMode === 'addedAbv' && distillSwitch.checked) {
+          footerFormula.textContent = '計算式：累計量 ＝ 前回累計 ＋ 単回量 ／ 累計度数 ＝ (前回累計×前回度数 ＋ 単回量×単回度数) ÷ 累計量';
+        } else {
+          footerFormula.textContent = '計算式：(量A × 度数A ＋ 量B × 度数B) ÷ 合計量 ＝ ブレンド後の度数';
+        }
+      }
+
+      mainTabBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const target = btn.dataset.main;
+          mainTabBtns.forEach(function (b) {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+          panelDilution.classList.toggle('hidden', target !== 'dilution');
+          panelBlend.classList.toggle('hidden', target !== 'blend');
+          updateFooterFormula();
+          if (target === 'blend') calculateBlend();
+        });
+      });
+
+      /* 大タブ1：加水計算（原酒1本のみ） */
+      const D_CONFIG = {
+        source: {
+          desc: '原酒に加水し、指定の度数にするための「水量」と「総量」を求めます。',
+          s1Vol: '360',
+          s1Abv: '44.8',
+          targetAbv: '25.2',
+          unit: 'L'
+        },
+        target: {
+          desc: '作りたい出来上がり量と目標度数から、必要な「原酒量」と「水量」を逆算します。',
+          targetVol: '420',
+          s1Abv: '44.6',
+          targetAbv: '20.2',
+          unit: 'L'
+        },
+        bottle: {
+          desc: '四合瓶（720ml）・一升瓶（1.8L）の本数から、必要な「原酒量」と「水量」を逆算します。',
+          count720: '100',
+          count1800: '50',
+          s1Abv: '44.6',
+          targetAbv: '25.2',
+          unit: 'L'
+        }
+      };
+
+      let dMode = 'source';
+      let customBottles = [];
+      let nextBottleId = 1;
+
+      const dEls = {
+        subBtns: document.querySelectorAll('[data-dmode]'),
+        desc: document.getElementById('d-desc'),
+        unitBar: document.getElementById('d-unit-bar'),
+        unit: document.getElementById('dUnit'),
+        unitLabels: document.querySelectorAll('.d-unit-label'),
+        targetVolWrap: document.getElementById('d-target-vol-wrap'),
+        targetVol: document.getElementById('dTargetVol'),
+        bottleWrap: document.getElementById('d-bottle-wrap'),
+        count720: document.getElementById('dCount720'),
+        count1800: document.getElementById('dCount1800'),
+        customBottlesList: document.getElementById('d-custom-bottles-list'),
+        addBottleBtn: document.getElementById('dAddBottleBtn'),
+        bottleTotalChip: document.getElementById('dBottleTotalChip'),
+        targetAbv: document.getElementById('dTargetAbv'),
+        sourceGrid: document.getElementById('d-source-grid'),
+        s1VolField: document.getElementById('d-s1-vol-field'),
+        s1Vol: document.getElementById('dS1Vol'),
+        s1Abv: document.getElementById('dS1Abv'),
+        error: document.getElementById('dError'),
+        rowSource: document.getElementById('d-row-source'),
+        rowWater: document.getElementById('d-row-water'),
+        lblSource: document.getElementById('d-lbl-source'),
+        subSource: document.getElementById('d-sub-source'),
+        valSource: document.getElementById('d-val-source'),
+        lblWater: document.getElementById('d-lbl-water'),
+        subWater: document.getElementById('d-sub-water'),
+        valWater: document.getElementById('d-val-water'),
+        lblTotal: document.getElementById('d-lbl-total'),
+        subTotal: document.getElementById('d-sub-total'),
+        valTotal: document.getElementById('d-val-total'),
+        copyBtn: document.getElementById('dCopyBtn'),
+        resetBtn: document.getElementById('dResetBtn')
+      };
+
+      function getDUnit() {
+        return dMode === 'bottle' ? 'L' : dEls.unit.value;
+      }
+
+      function syncDUnitLabels() {
+        const u = getDUnit();
+        dEls.unitLabels.forEach(function (el) { el.textContent = u; });
+      }
+
+      function syncSourceInputs() {
+        const isSource = dMode === 'source';
+        dEls.s1VolField.classList.toggle('hidden', !isSource);
+        dEls.sourceGrid.classList.toggle('grid-2', isSource);
+      }
+
+      function showDError(msg) {
+        dEls.error.textContent = msg;
+        dEls.error.classList.remove('hidden');
+        dEls.valSource.textContent = '-';
+        dEls.valWater.textContent = '-';
+        dEls.valTotal.textContent = '-';
+        dEls.subSource.textContent = '';
+        dEls.subWater.textContent = '';
+        dEls.subTotal.textContent = '';
+      }
+
+      function clearDError() {
+        dEls.error.textContent = '';
+        dEls.error.classList.add('hidden');
+      }
+
+      function renderCustomBottles() {
+        dEls.customBottlesList.innerHTML = '';
+
+        customBottles.forEach(function (b, idx) {
+          const card = document.createElement('div');
+          card.className = 'sub-card';
+          card.innerHTML =
+            '<div class="sub-card-head">' +
+              '<span class="sub-card-title">その他の瓶 ' + (idx + 1) + '</span>' +
+              '<button type="button" class="btn-remove" data-remove-bottle-id="' + b.id + '">削除</button>' +
+            '</div>' +
+            '<div class="grid-2">' +
+              '<div>' +
+                '<label class="field-label">容量</label>' +
+                '<div class="input-wrap">' +
+                  '<input type="number" inputmode="decimal" step="any" min="0" value="' + b.ml + '" placeholder="500" data-bottle-id="' + b.id + '" data-bottle-field="ml" />' +
+                  '<span class="unit-tag">ml</span>' +
+                '</div>' +
+              '</div>' +
+              '<div>' +
+                '<label class="field-label">本数</label>' +
+                '<div class="input-wrap">' +
+                  '<input type="number" inputmode="decimal" step="1" min="0" value="' + b.count + '" placeholder="0" data-bottle-id="' + b.id + '" data-bottle-field="count" />' +
+                  '<span class="unit-tag">本</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+          dEls.customBottlesList.appendChild(card);
+        });
+
+        dEls.customBottlesList.querySelectorAll('input[data-bottle-field]').forEach(function (input) {
+          input.addEventListener('input', function () {
+            const id = Number(input.dataset.bottleId);
+            const field = input.dataset.bottleField;
+            const item = customBottles.find(function (b) { return b.id === id; });
+            if (item) {
+              item[field] = input.value;
+              calculateDilution();
+            }
+          });
+        });
+
+        dEls.customBottlesList.querySelectorAll('[data-remove-bottle-id]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const id = Number(btn.dataset.removeBottleId);
+            customBottles = customBottles.filter(function (b) { return b.id !== id; });
+            renderCustomBottles();
+            calculateDilution();
+          });
+        });
+      }
+
+      function applyDilutionDefaults(mode) {
+        const cfg = D_CONFIG[mode];
+        dEls.desc.textContent = cfg.desc;
+        dEls.targetAbv.value = cfg.targetAbv;
+        dEls.s1Abv.value = cfg.s1Abv;
+        dEls.unit.value = cfg.unit;
+
+        dEls.unitBar.classList.toggle('hidden', mode === 'bottle');
+        dEls.targetVolWrap.classList.toggle('hidden', mode !== 'target');
+        dEls.bottleWrap.classList.toggle('hidden', mode !== 'bottle');
+
+        if (mode === 'source') {
+          dEls.s1Vol.value = cfg.s1Vol;
+          dEls.rowWater.classList.add('highlight');
+          dEls.rowSource.classList.remove('highlight');
+        } else if (mode === 'target') {
+          dEls.targetVol.value = cfg.targetVol;
+          dEls.rowSource.classList.add('highlight');
+          dEls.rowWater.classList.remove('highlight');
+        } else {
+          dEls.count720.value = cfg.count720;
+          dEls.count1800.value = cfg.count1800;
+          dEls.rowSource.classList.add('highlight');
+          dEls.rowWater.classList.remove('highlight');
+        }
+
+        syncDUnitLabels();
+        syncSourceInputs();
+        renderCustomBottles();
+        calculateDilution();
+      }
+
+      function calculateDilution() {
+        clearDError();
+        const unit = getDUnit();
+        const toSub = function (v) {
+          return unit === 'L' ? fmt(v * 1000, 0) + ' ml' : fmt(v / 1000, 2) + ' L';
+        };
+        const digits = unit === 'L' ? 2 : 0;
+
+        const targetAbv = parseNum(dEls.targetAbv);
+        const s1Abv = parseNum(dEls.s1Abv);
+
+        if (targetAbv === null || targetAbv <= 0 || targetAbv > 100) {
+          showDError('目標の度数は0より大きく100以下で入力してください。');
+          return;
+        }
+        if (s1Abv === null || s1Abv <= 0 || s1Abv > 100) {
+          showDError('原酒の度数は0より大きく100以下で入力してください。');
+          return;
+        }
+
+        if (dMode === 'source') {
+          const s1Vol = parseNum(dEls.s1Vol);
+          if (s1Vol === null || s1Vol <= 0) {
+            showDError('原酒の量は0より大きい数値を入力してください。');
+            return;
+          }
+          if (targetAbv > s1Abv) {
+            showDError('目標度数（' + targetAbv + '度）が原酒の度数（' + fmt(s1Abv, 2) + '度）を超えています。');
+            return;
+          }
+          const totalOut = (s1Vol * s1Abv) / targetAbv;
+          const water = totalOut - s1Vol;
+
+          dEls.lblSource.textContent = '使用する原酒量';
+          dEls.lblWater.textContent = '加える水の量';
+          dEls.lblTotal.textContent = '出来上がり総量';
+
+          dEls.valSource.textContent = fmt(s1Vol, digits) + ' ' + unit;
+          dEls.subSource.textContent = toSub(s1Vol);
+          dEls.valWater.textContent = fmt(water, digits) + ' ' + unit;
+          dEls.subWater.textContent = toSub(water);
+          dEls.valTotal.textContent = fmt(totalOut, digits) + ' ' + unit;
+          dEls.subTotal.textContent = toSub(totalOut);
+          return;
+        }
+
+        let totalOut = 0;
+        if (dMode === 'target') {
+          const tv = parseNum(dEls.targetVol);
+          if (tv === null || tv <= 0) {
+            showDError('目標の出来上がり量は0より大きい数値を入力してください。');
+            return;
+          }
+          totalOut = tv;
+        } else {
+          const c720 = parseNum(dEls.count720) || 0;
+          const c1800 = parseNum(dEls.count1800) || 0;
+          if (c720 < 0 || c1800 < 0) {
+            showDError('瓶の本数は0以上の数値を入力してください。');
+            return;
+          }
+          let customTotalMl = 0;
+          for (let i = 0; i < customBottles.length; i++) {
+            const b = customBottles[i];
+            if (b.ml === '' && b.count === '') continue;
+            const ml = parseFloat(b.ml || '0');
+            const cnt = parseFloat(b.count || '0');
+            if (!Number.isFinite(ml) || ml < 0 || !Number.isFinite(cnt) || cnt < 0) {
+              showDError('その他の瓶 ' + (i + 1) + ' の容量と本数は0以上の数値を入力してください。');
+              return;
+            }
+            customTotalMl += ml * cnt;
+          }
+          totalOut = (c720 * 720 + c1800 * 1800 + customTotalMl) / 1000;
+          dEls.bottleTotalChip.textContent = '合計目標量：' + fmt(totalOut, 2) + ' L';
+          if (totalOut <= 0) {
+            showDError('四合瓶・一升瓶またはその他の瓶の本数を1本以上入力してください。');
+            return;
+          }
+        }
+
+        if (targetAbv > s1Abv) {
+          showDError('目標度数が原酒の度数を超えています。加水では度数を上げられません。');
+          return;
+        }
+
+        const needS1 = (totalOut * targetAbv) / s1Abv;
+        const water = totalOut - needS1;
+
+        dEls.lblSource.textContent = '必要な原酒量';
+        dEls.lblWater.textContent = '加える水の量';
+        dEls.lblTotal.textContent = dMode === 'bottle' ? '瓶詰め合計目標量' : '出来上がり総量';
+
+        dEls.valSource.textContent = fmt(needS1, digits) + ' ' + unit;
+        dEls.subSource.textContent = toSub(needS1);
+        dEls.valWater.textContent = fmt(water, digits) + ' ' + unit;
+        dEls.subWater.textContent = toSub(water);
+        dEls.valTotal.textContent = fmt(totalOut, digits) + ' ' + unit;
+        dEls.subTotal.textContent = toSub(totalOut);
+      }
+
+      dEls.subBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          dMode = btn.dataset.dmode;
+          dEls.subBtns.forEach(function (b) {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+          applyDilutionDefaults(dMode);
+        });
+      });
+
+      dEls.unit.addEventListener('change', function () {
+        syncDUnitLabels();
+        calculateDilution();
+      });
+
+      [dEls.targetVol, dEls.count720, dEls.count1800, dEls.targetAbv, dEls.s1Vol, dEls.s1Abv].forEach(function (el) {
+        el.addEventListener('input', calculateDilution);
+      });
+
+      dEls.addBottleBtn.addEventListener('click', function () {
+        customBottles.push({ id: nextBottleId++, ml: '500', count: '0' });
+        renderCustomBottles();
+        calculateDilution();
+      });
+
+      dEls.copyBtn.addEventListener('click', function () {
+        if (!dEls.error.classList.contains('hidden')) {
+          showToast('入力値を確認してください');
+          return;
+        }
+        const names = { source: '原酒量から', target: '目標量から', bottle: '瓶の本数から' };
+        copyText([
+          '【焼酎 加水計算】' + names[dMode],
+          '目標度数: ' + dEls.targetAbv.value + '度',
+          dEls.lblSource.textContent + ': ' + dEls.valSource.textContent,
+          dEls.lblWater.textContent + ': ' + dEls.valWater.textContent,
+          dEls.lblTotal.textContent + ': ' + dEls.valTotal.textContent
+        ].join('\n'));
+      });
+
+      dEls.resetBtn.addEventListener('click', function () {
+        customBottles = [];
+        applyDilutionDefaults(dMode);
+        showToast('初期値に戻しました');
+      });
+
+      /* 大タブ2：ブレンド計算 */
+      const B_CONFIG = {
+        mix: '2つのお酒（元の酒と加える酒）を混ぜ合わせた時の「合計量」と「ブレンド後の度数」を求めます。',
+        addedAbv: '元の酒に別の酒を加えた後の合計量と度数から、「加えた酒の量」と「度数」を逆算します。',
+        addedVol: '元の酒と加える酒の度数から、目標度数にするための「必要な追加量」と「合計量」を逆算します。'
+      };
+
+      let blendMode = 'mix';
+      const distillToggleBar = document.getElementById('distill-toggle-bar');
+      const distillSwitch = document.getElementById('distillSwitch');
+      const blendStandardView = document.getElementById('blend-standard-view');
+      const blendDistillView = document.getElementById('blend-distill-view');
+
+      const bEls = {
+        subBtns: document.querySelectorAll('[data-bmode]'),
+        desc: document.getElementById('b-desc'),
+        unit: document.getElementById('bUnit'),
+        unitLabels: document.querySelectorAll('.b-unit-label'),
+        formMix: document.getElementById('b-form-mix'),
+        formAddedAbv: document.getElementById('b-form-addedAbv'),
+        formAddedVol: document.getElementById('b-form-addedVol'),
+        mixVolA: document.getElementById('mixVolA'),
+        mixAbvA: document.getElementById('mixAbvA'),
+        mixVolB: document.getElementById('mixVolB'),
+        mixAbvB: document.getElementById('mixAbvB'),
+        revVolBase: document.getElementById('revVolBase'),
+        revAbvBase: document.getElementById('revAbvBase'),
+        revVolTotal: document.getElementById('revVolTotal'),
+        revAbvTotal: document.getElementById('revAbvTotal'),
+        tgtVolBase: document.getElementById('tgtVolBase'),
+        tgtAbvBase: document.getElementById('tgtAbvBase'),
+        tgtAbvAdd: document.getElementById('tgtAbvAdd'),
+        tgtAbvGoal: document.getElementById('tgtAbvGoal'),
+        error: document.getElementById('bError'),
+        lblPrimary: document.getElementById('b-lbl-primary'),
+        subPrimary: document.getElementById('b-sub-primary'),
+        valPrimary: document.getElementById('b-val-primary'),
+        lblSecondary: document.getElementById('b-lbl-secondary'),
+        subSecondary: document.getElementById('b-sub-secondary'),
+        valSecondary: document.getElementById('b-val-secondary'),
+        copyBtn: document.getElementById('bCopyBtn'),
+        resetBtn: document.getElementById('bResetBtn')
+      };
+
+      function syncBlendView() {
+        const isAddedAbv = blendMode === 'addedAbv';
+        distillToggleBar.classList.toggle('hidden', !isAddedAbv);
+        const showDistill = isAddedAbv && distillSwitch.checked;
+        blendStandardView.classList.toggle('hidden', showDistill);
+        blendDistillView.classList.toggle('hidden', !showDistill);
+        updateFooterFormula();
+      }
+
+      function showBError(msg) {
+        bEls.error.textContent = msg;
+        bEls.error.classList.remove('hidden');
+        bEls.valPrimary.textContent = '-';
+        bEls.valSecondary.textContent = '-';
+        bEls.subPrimary.textContent = '';
+        bEls.subSecondary.textContent = '';
+      }
+
+      function clearBError() {
+        bEls.error.textContent = '';
+        bEls.error.classList.add('hidden');
+      }
+
+      function applyBlendDefaults(mode) {
+        bEls.desc.textContent = B_CONFIG[mode];
+        bEls.unit.value = 'L';
+        bEls.unitLabels.forEach(function (el) { el.textContent = 'L'; });
+        bEls.formMix.classList.toggle('hidden', mode !== 'mix');
+        bEls.formAddedAbv.classList.toggle('hidden', mode !== 'addedAbv');
+        bEls.formAddedVol.classList.toggle('hidden', mode !== 'addedVol');
+
+        if (mode === 'mix') {
+          bEls.mixVolA.value = '240'; bEls.mixAbvA.value = '17.6';
+          bEls.mixVolB.value = '134'; bEls.mixAbvB.value = '15.6';
+        } else if (mode === 'addedAbv') {
+          bEls.revVolBase.value = '120'; bEls.revAbvBase.value = '44.7';
+          bEls.revVolTotal.value = '254'; bEls.revAbvTotal.value = '44.5';
+        } else {
+          bEls.tgtVolBase.value = '120'; bEls.tgtAbvBase.value = '44.7';
+          bEls.tgtAbvAdd.value = '25.0'; bEls.tgtAbvGoal.value = '35.0';
+        }
+        syncBlendView();
+        calculateBlend();
+      }
+
+      function calculateBlend() {
+        clearBError();
+        const unit = bEls.unit.value;
+        const digits = unit === 'L' ? 2 : 0;
+        const toSub = function (v) {
+          return unit === 'L' ? fmt(v * 1000, 0) + ' ml' : fmt(v / 1000, 2) + ' L';
+        };
+
+        if (blendMode === 'mix') {
+          const vA = parseNum(bEls.mixVolA), aA = parseNum(bEls.mixAbvA);
+          const vB = parseNum(bEls.mixVolB), aB = parseNum(bEls.mixAbvB);
+          if ([vA, aA, vB, aB].some(function (n) { return n === null || n < 0; })) {
+            showBError('すべての項目に0以上の数値を入力してください。'); return;
+          }
+          const tot = vA + vB;
+          if (tot <= 0) { showBError('量を0より大きく入力してください。'); return; }
+          if (aA > 100 || aB > 100) { showBError('度数は0〜100の範囲で入力してください。'); return; }
+          const resAbv = (vA * aA + vB * aB) / tot;
+
+          bEls.lblPrimary.textContent = 'ブレンド後の度数';
+          bEls.valPrimary.textContent = fmt(resAbv, 2) + ' 度';
+          bEls.subPrimary.textContent = '（小数第2位まで表示）';
+          bEls.lblSecondary.textContent = 'ブレンド後の合計量';
+          bEls.valSecondary.textContent = fmt(tot, digits) + ' ' + unit;
+          bEls.subSecondary.textContent = toSub(tot);
+
+        } else if (blendMode === 'addedAbv') {
+          const vB = parseNum(bEls.revVolBase), aB = parseNum(bEls.revAbvBase);
+          const vT = parseNum(bEls.revVolTotal), aT = parseNum(bEls.revAbvTotal);
+          if ([vB, aB, vT, aT].some(function (n) { return n === null || n < 0; })) {
+            showBError('すべての項目に0以上の数値を入力してください。'); return;
+          }
+          if (aB > 100 || aT > 100) { showBError('度数は0〜100の範囲で入力してください。'); return; }
+          if (vT <= vB) { showBError('ブレンド後の合計量は、元の酒の量より大きい値を入力してください。'); return; }
+
+          const addVol = vT - vB;
+          const addAbv = (vT * aT - vB * aB) / addVol;
+          if (addAbv < 0 || addAbv > 100) {
+            showBError('計算された度数が「' + fmt(addAbv, 2) + '度」となり0〜100の範囲外です。'); return;
+          }
+
+          bEls.lblPrimary.textContent = '加えた酒の度数';
+          bEls.valPrimary.textContent = fmt(addAbv, 2) + ' 度';
+          bEls.subPrimary.textContent = '（小数第2位まで表示）';
+          bEls.lblSecondary.textContent = '加えた酒の量';
+          bEls.valSecondary.textContent = fmt(addVol, digits) + ' ' + unit;
+          bEls.subSecondary.textContent = toSub(addVol);
+
+        } else {
+          const vB = parseNum(bEls.tgtVolBase), aB = parseNum(bEls.tgtAbvBase);
+          const aA = parseNum(bEls.tgtAbvAdd), aG = parseNum(bEls.tgtAbvGoal);
+          if ([vB, aB, aA, aG].some(function (n) { return n === null || n < 0; })) {
+            showBError('すべての項目に0以上の数値を入力してください。'); return;
+          }
+          if (vB <= 0) { showBError('元の酒の量は0より大きい値を入力してください。'); return; }
+          if (aB > 100 || aA > 100 || aG > 100) { showBError('度数は0〜100の範囲で入力してください。'); return; }
+          if (aB === aA) { showBError('元の酒と加える酒の度数が同じため調整できません。'); return; }
+          const minA = Math.min(aB, aA), maxA = Math.max(aB, aA);
+          if (aG <= minA || aG >= maxA) {
+            showBError('目標度数は ' + minA + '〜' + maxA + ' の間で入力してください。'); return;
+          }
+          const addVol = vB * (aG - aB) / (aA - aG);
+          const totVol = vB + addVol;
+
+          bEls.lblPrimary.textContent = '加える酒の必要量';
+          bEls.valPrimary.textContent = fmt(addVol, digits) + ' ' + unit;
+          bEls.subPrimary.textContent = toSub(addVol);
+          bEls.lblSecondary.textContent = 'ブレンド後の合計量';
+          bEls.valSecondary.textContent = fmt(totVol, digits) + ' ' + unit;
+          bEls.subSecondary.textContent = toSub(totVol);
+        }
+      }
+
+      bEls.subBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          blendMode = btn.dataset.bmode;
+          bEls.subBtns.forEach(function (b) {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+          applyBlendDefaults(blendMode);
+        });
+      });
+
+      distillSwitch.addEventListener('change', syncBlendView);
+
+      bEls.unit.addEventListener('change', function () {
+        const u = bEls.unit.value;
+        bEls.unitLabels.forEach(function (el) { el.textContent = u; });
+        calculateBlend();
+      });
+
+      [
+        bEls.mixVolA, bEls.mixAbvA, bEls.mixVolB, bEls.mixAbvB,
+        bEls.revVolBase, bEls.revAbvBase, bEls.revVolTotal, bEls.revAbvTotal,
+        bEls.tgtVolBase, bEls.tgtAbvBase, bEls.tgtAbvAdd, bEls.tgtAbvGoal
+      ].forEach(function (el) {
+        el.addEventListener('input', calculateBlend);
+      });
+
+      bEls.copyBtn.addEventListener('click', function () {
+        if (!bEls.error.classList.contains('hidden')) {
+          showToast('入力値を確認してください'); return;
+        }
+        const names = { mix: 'ブレンド後の度数', addedAbv: '加えた酒の度数逆算', addedVol: '目標度数の追加量逆算' };
+        copyText([
+          '【焼酎 ブレンド計算】' + names[blendMode],
+          bEls.lblPrimary.textContent + ': ' + bEls.valPrimary.textContent,
+          bEls.lblSecondary.textContent + ': ' + bEls.valSecondary.textContent
+        ].join('\n'));
+      });
+
+      bEls.resetBtn.addEventListener('click', function () {
+        applyBlendDefaults(blendMode);
+        showToast('初期値に戻しました');
+      });
+
+      /* 蒸留モード */
+      const distEls = {
+        d1Vol: document.getElementById('dist1Vol'),
+        d1Abv: document.getElementById('dist1Abv'),
+        d2TV: document.getElementById('dist2TotalVol'),
+        d2TA: document.getElementById('dist2TotalAbv'),
+        d2SV: document.getElementById('dist2SingleVol'),
+        d2SA: document.getElementById('dist2SingleAbv'),
+        d2Err: document.getElementById('dist2Error'),
+        d3TV: document.getElementById('dist3TotalVol'),
+        d3TA: document.getElementById('dist3TotalAbv'),
+        d3SV: document.getElementById('dist3SingleVol'),
+        d3SA: document.getElementById('dist3SingleAbv'),
+        d3Err: document.getElementById('dist3Error'),
+        copyBtn: document.getElementById('distCopyBtn'),
+        resetBtn: document.getElementById('distResetBtn')
+      };
+
+      const distDir = { r2V: 'total', r2A: 'total', r3V: 'total', r3A: 'total' };
+
+      function setAutoFlag(id, isAuto) {
+        const wrap = document.getElementById('wrap-' + id);
+        const badge = document.getElementById('badge-' + id);
+        if (wrap) wrap.classList.toggle('auto-box', isAuto);
+        if (badge) badge.classList.toggle('hidden', !isAuto);
+      }
+
+      function calcDistStep(step, prevVol, prevAbv) {
+        const is2 = step === 2;
+        const tvEl = is2 ? distEls.d2TV : distEls.d3TV;
+        const taEl = is2 ? distEls.d2TA : distEls.d3TA;
+        const svEl = is2 ? distEls.d2SV : distEls.d3SV;
+        const saEl = is2 ? distEls.d2SA : distEls.d3SA;
+        const errEl = is2 ? distEls.d2Err : distEls.d3Err;
+        const prefix = is2 ? 'dist2' : 'dist3';
+        const dirV = is2 ? distDir.r2V : distDir.r3V;
+        const dirA = is2 ? distDir.r2A : distDir.r3A;
+
+        setAutoFlag(prefix + 'TotalVol', false);
+        setAutoFlag(prefix + 'TotalAbv', false);
+        setAutoFlag(prefix + 'SingleVol', false);
+        setAutoFlag(prefix + 'SingleAbv', false);
+
+        const errs = [];
+        let tV = parseNum(tvEl), sV = parseNum(svEl);
+
+        if (prevVol !== null) {
+          if (dirV === 'total' && tV !== null) {
+            sV = tV - prevVol;
+            if (sV < 0) {
+              errs.push(step + '回目の累計量は前回累計（' + roundStr(prevVol) + ' L）以上にしてください。');
+              svEl.value = '';
+            } else {
+              svEl.value = roundStr(sV, 2);
+              setAutoFlag(prefix + 'SingleVol', true);
+            }
+          } else if (dirV === 'single' && sV !== null) {
+            if (sV < 0) {
+              errs.push(step + '回目の量は0以上で入力してください。');
+              tvEl.value = '';
+            } else {
+              tV = prevVol + sV;
+              tvEl.value = roundStr(tV, 2);
+              setAutoFlag(prefix + 'TotalVol', true);
+            }
+          }
+        }
+
+        let tA = parseNum(taEl), sA = parseNum(saEl);
+        if (prevVol !== null && prevAbv !== null && tV !== null && sV !== null && sV > 0 && tV > 0) {
+          if (dirA === 'total' && tA !== null) {
+            if (tA < 0 || tA > 100) {
+              errs.push('累計度数は0〜100%で入力してください。');
+              saEl.value = '';
+            } else {
+              sA = (tV * tA - prevVol * prevAbv) / sV;
+              saEl.value = roundStr(sA, 2);
+              setAutoFlag(prefix + 'SingleAbv', true);
+              if (sA < 0 || sA > 100) {
+                errs.push(step + '回目の度数が「' + fmt(sA, 2) + '%」になり範囲外です。');
+              }
+            }
+          } else if (dirA === 'single' && sA !== null) {
+            if (sA < 0 || sA > 100) {
+              errs.push(step + '回目の度数は0〜100%で入力してください。');
+              taEl.value = '';
+            } else {
+              tA = (prevVol * prevAbv + sV * sA) / tV;
+              taEl.value = roundStr(tA, 2);
+              setAutoFlag(prefix + 'TotalAbv', true);
+            }
+          }
+        }
+
+        if (errs.length > 0) {
+          errEl.textContent = errs.join(' ');
+          errEl.classList.remove('hidden');
+        } else {
+          errEl.textContent = '';
+          errEl.classList.add('hidden');
+        }
+
+        return {
+          totalVol: (tV !== null && sV !== null && sV >= 0) ? tV : null,
+          totalAbv: (tA !== null && tA >= 0 && tA <= 100) ? tA : null
+        };
+      }
+
+      function calculateDistill() {
+        const v1 = parseNum(distEls.d1Vol);
+        const a1 = parseNum(distEls.d1Abv);
+        const s2 = calcDistStep(2, v1, a1);
+        calcDistStep(3, s2.totalVol, s2.totalAbv);
+      }
+
+      function applyDistillDefaults() {
+        distEls.d1Vol.value = '120'; distEls.d1Abv.value = '44.7';
+        distEls.d2TV.value = '254'; distEls.d2TA.value = '44.5';
+        distEls.d2SV.value = ''; distEls.d2SA.value = '';
+        distEls.d3TV.value = ''; distEls.d3TA.value = '';
+        distEls.d3SV.value = ''; distEls.d3SA.value = '';
+        distDir.r2V = 'total'; distDir.r2A = 'total';
+        distDir.r3V = 'total'; distDir.r3A = 'total';
+        calculateDistill();
+      }
+
+      distEls.d1Vol.addEventListener('input', calculateDistill);
+      distEls.d1Abv.addEventListener('input', calculateDistill);
+      distEls.d2TV.addEventListener('input', function () { distDir.r2V = 'total'; calculateDistill(); });
+      distEls.d2SV.addEventListener('input', function () { distDir.r2V = 'single'; calculateDistill(); });
+      distEls.d2TA.addEventListener('input', function () { distDir.r2A = 'total'; calculateDistill(); });
+      distEls.d2SA.addEventListener('input', function () { distDir.r2A = 'single'; calculateDistill(); });
+      distEls.d3TV.addEventListener('input', function () { distDir.r3V = 'total'; calculateDistill(); });
+      distEls.d3SV.addEventListener('input', function () { distDir.r3V = 'single'; calculateDistill(); });
+      distEls.d3TA.addEventListener('input', function () { distDir.r3A = 'total'; calculateDistill(); });
+      distEls.d3SA.addEventListener('input', function () { distDir.r3A = 'single'; calculateDistill(); });
+
+      distEls.copyBtn.addEventListener('click', function () {
+        const lines = [
+          '【焼酎 蒸留モード計算結果】',
+          '1回目: ' + (distEls.d1Vol.value || '-') + ' L / ' + (distEls.d1Abv.value || '-') + ' %',
+          '2回目: 累計 ' + (distEls.d2TV.value || '-') + ' L（単回 ' + (distEls.d2SV.value || '-') + ' L）/ 累計 ' + (distEls.d2TA.value || '-') + ' %（単回 ' + (distEls.d2SA.value || '-') + ' %）'
+        ];
+        if (distEls.d3TV.value || distEls.d3SV.value) {
+          lines.push('3回目: 累計 ' + (distEls.d3TV.value || '-') + ' L（単回 ' + (distEls.d3SV.value || '-') + ' L）/ 累計 ' + (distEls.d3TA.value || '-') + ' %（単回 ' + (distEls.d3SA.value || '-') + ' %）');
+        }
+        copyText(lines.join('\n'));
+      });
+
+      distEls.resetBtn.addEventListener('click', function () {
+        applyDistillDefaults();
+        showToast('蒸留データを初期値に戻しました');
+      });
+
+      applyDilutionDefaults('source');
+      applyBlendDefaults('mix');
+      applyDistillDefaults();
+    })();
+  </script>
 </body>
 </html>
