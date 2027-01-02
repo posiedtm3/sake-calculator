@@ -1,106 +1,779 @@
-<!DOCTYPE html>
-<html lang="ja">
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>焼酎 加水・ブレンド・蒸留 双方向計算</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23111111'/%3E%3Cpath d='M90 28 C90 28 42 88 42 118 C42 144.5 63.5 164 90 164 C116.5 164 138 144.5 138 118 C138 88 90 28 90 28 Z' fill='%23ffffff'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23111111'/%3E%3Cpath d='M90 28 C90 28 42 88 42 118 C42 144.5 63.5 164 90 164 C116.5 164 138 144.5 138 118 C138 88 90 28 90 28 Z' fill='%23ffffff'/%3E%3C/svg%3E" />
-  <style>
-    :root{--bg:#f6f7f8;--surface:#fff;--subtle:#f0f2f4;--text:#14171a;--muted:#5c6570;--border:#d7dde3;--accent:#14171a;--accent-text:#fff;--radius:12px}
-    *{box-sizing:border-box}
-    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;-webkit-text-size-adjust:100%}
-    .app{max-width:680px;margin:0 auto;padding:16px 14px 48px}
-    h1{margin:0 0 4px;font-size:20px;font-weight:700}
-    .subtitle{margin:0 0 14px;font-size:13px;color:var(--muted)}
-    .main-tabs,.sub-tabs{display:grid;gap:8px;margin-bottom:12px}
-    .main-tabs{grid-template-columns:repeat(2,1fr)}
-    .sub-tabs{grid-template-columns:repeat(3,1fr);gap:6px}
-    .tab-btn,.sub-btn,.btn,.icon-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;padding:10px 12px;font-size:15px;font-weight:600;cursor:pointer;min-height:44px}
-    .sub-btn{font-size:13px;padding:8px 6px;min-height:40px}
-    .tab-btn.active,.sub-btn.active,.btn.primary,.auto-pill.active{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
-    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:12px}
-    .card-title{margin:0 0 10px;font-size:15px;font-weight:700}
-    .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-    .field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
-    .field label{font-size:12px;color:var(--muted);font-weight:600}
-    input[type="number"]{width:100%;min-width:0;font-size:16px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)}
-    .extra-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto;gap:6px;align-items:center;margin-bottom:8px}
-    .custom-bottle-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px;align-items:center;margin-bottom:8px}
-    .auto-pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);white-space:nowrap;cursor:pointer}
-    .result-box{background:var(--subtle);border-radius:10px;padding:12px;margin-top:8px}
-    .result-line{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed var(--border);font-size:14px}
-    .result-line:last-child{border-bottom:none}
-    .result-val{font-weight:700;text-align:right}
-    .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--subtle);border-radius:10px;margin-bottom:12px;font-size:14px;font-weight:700}
-    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-    .note{margin:8px 0 0;font-size:12px;color:var(--muted)}
-    .hidden{display:none!important}
-    .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--accent);color:var(--accent-text);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;z-index:999}
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2113.65">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+    p.p3 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px 'Hiragino Sans'}
+    span.s1 {font: 12.0px 'Hiragino Sans'}
+    span.s2 {font: 12.0px Helvetica}
   </style>
 </head>
 <body>
-  <div class="app">
-    <h1>焼酎 加水・ブレンド・蒸留 双方向計算</h1>
-    <p class="subtitle">原酒に加水し、目標度数へ調整する単一HTML計算ツール</p>
-    <div class="main-tabs"><button type="button" class="tab-btn active" data-main-tab="dilution">加水計算</button><button type="button" class="tab-btn" data-main-tab="blend">ブレンド計算</button></div>
-    <section id="panel-dilution">
-      <div class="sub-tabs"><button type="button" class="sub-btn active" data-dilution-mode="source">原酒量から</button><button type="button" class="sub-btn" data-dilution-mode="target">目標量から</button><button type="button" class="sub-btn" data-dilution-mode="bottles">瓶の本数から</button></div>
-      <div class="card">
-        <h2 class="card-title">基本条件</h2>
-        <div class="grid-2"><div class="field"><label for="dil-abv1">原酒1 度数 (%)</label><input id="dil-abv1" type="number" inputmode="decimal" step="any" min="0" max="100" value="44.0" /></div><div class="field"><label for="dil-target-abv">目標度数 (%)</label><input id="dil-target-abv" type="number" inputmode="decimal" step="any" min="0.1" max="99.9" value="25.0" /></div></div>
-        <div id="dil-mode-source" class="field"><label for="dil-vol1">原酒1 量 (mL)</label><input id="dil-vol1" type="number" inputmode="decimal" step="any" min="0" value="1000" /></div>
-        <div id="dil-mode-target" class="field hidden"><label for="dil-target-vol">目標総量 (mL)</label><input id="dil-target-vol" type="number" inputmode="decimal" step="any" min="0" value="1800" /></div>
-        <div id="dil-mode-bottles" class="hidden"><div class="grid-2"><div class="field"><label for="dil-b720">720mL瓶 本数</label><input id="dil-b720" type="number" inputmode="numeric" step="1" min="0" value="0" /></div><div class="field"><label for="dil-b1800">1800mL瓶 本数</label><input id="dil-b1800" type="number" inputmode="numeric" step="1" min="0" value="1" /></div></div><div id="custom-bottles-list"></div><div class="actions"><button type="button" class="btn" id="add-custom-bottle-btn">＋ 他の容量の瓶を追加</button></div></div>
-        <div class="field"><label class="auto-pill active" data-auto-target="src1"><input type="radio" name="autoSource" id="auto-src1" value="src1" checked /> 原酒1を自動逆算</label></div>
-        <div id="extra-sources-list"></div>
-        <div class="actions"><button type="button" class="btn" id="add-extra-source-btn">＋ 他原酒を追加（最大3種）</button></div>
-        <p class="note">「目標量から」「瓶の本数から」では、自動逆算対象を切り替えて双方向計算できます。</p>
-      </div>
-      <div class="card"><h2 class="card-title">加水計算結果</h2><div class="result-box" id="dilution-result"></div><div class="actions"><button type="button" class="btn primary" id="copy-dilution-btn">結果をコピー</button><button type="button" class="btn" id="reset-dilution-btn">リセット</button></div></div>
-    </section>
-    <section id="panel-blend" class="hidden">
-      <div class="sub-tabs"><button type="button" class="sub-btn active" data-blend-mode="mix">ブレンド後度数</button><button type="button" class="sub-btn" data-blend-mode="reverseAbv">加えた酒の度数逆算</button><button type="button" class="sub-btn" data-blend-mode="reverseVol">目標度数の追加量逆算</button></div>
-      <div class="card">
-        <div class="toggle-row"><span>蒸留モード（1〜3回目 累計・単回 双方向）</span><input type="checkbox" id="distill-toggle" style="width:20px;height:20px;" /></div>
-        <div id="blend-normal-inputs"><div class="grid-2"><div class="field"><label for="blend-v1">酒A 量 (mL)</label><input id="blend-v1" type="number" inputmode="decimal" step="any" min="0" value="1000" /></div><div class="field"><label for="blend-a1">酒A 度数 (%)</label><input id="blend-a1" type="number" inputmode="decimal" step="any" min="0" max="100" value="25" /></div><div class="field"><label for="blend-v2">酒B 量 (mL)</label><input id="blend-v2" type="number" inputmode="decimal" step="any" min="0" value="500" /></div><div class="field"><label for="blend-a2">酒B 度数 (%)</label><input id="blend-a2" type="number" inputmode="decimal" step="any" min="0" max="100" value="40" /></div></div><div class="field hidden" id="blend-target-abv-field"><label for="blend-target-abv">目標ブレンド度数 (%)</label><input id="blend-target-abv" type="number" inputmode="decimal" step="any" min="0.1" max="99.9" value="30" /></div></div>
-        <div id="distill-inputs" class="hidden"><h3 class="card-title">上段：累計・累計度数</h3><div class="grid-2"><div class="field"><label for="dist-total-vol">累計量 (mL)</label><input id="dist-total-vol" type="number" inputmode="decimal" step="any" min="0" value="3000" /></div><div class="field"><label for="dist-total-abv">累計度数 (%)</label><input id="dist-total-abv" type="number" inputmode="decimal" step="any" min="0" max="100" value="35" /></div><div class="field"><label for="dist-v1">1回目 量 (mL)</label><input id="dist-v1" type="number" inputmode="decimal" step="any" min="0" value="1000" /></div><div class="field"><label for="dist-a1">1回目 度数 (%)</label><input id="dist-a1" type="number" inputmode="decimal" step="any" min="0" max="100" value="40" /></div></div><h3 class="card-title">下段：2・3回目の量と度数</h3><div class="grid-2"><div class="field"><label for="dist-v2">2回目 量 (mL)</label><input id="dist-v2" type="number" inputmode="decimal" step="any" min="0" value="1000" /></div><div class="field"><label for="dist-a2">2回目 度数 (%)</label><input id="dist-a2" type="number" inputmode="decimal" step="any" min="0" max="100" value="35" /></div><div class="field"><label for="dist-v3">3回目 量 (mL)</label><input id="dist-v3" type="number" inputmode="decimal" step="any" min="0" value="1000" /></div><div class="field"><label for="dist-a3">3回目 度数 (%)</label><input id="dist-a3" type="number" inputmode="decimal" step="any" min="0" max="100" value="30" /></div></div></div>
-        <div class="result-box" id="blend-result"></div>
-        <div class="actions"><button type="button" class="btn primary" id="copy-blend-btn">結果をコピー</button><button type="button" class="btn" id="reset-blend-btn">リセット</button></div>
-      </div>
-    </section>
-  </div>
-  <div id="toast" class="toast hidden"></div>
-  <script>
-    (function(){'use strict';
-      const num=id=>{const el=document.getElementById(id);const v=el?parseFloat(el.value):0;return Number.isFinite(v)&&v>=0?v:0};
-      const fmt=(n,d=1)=>Number.isFinite(n)?n.toLocaleString('ja-JP',{minimumFractionDigits:d,maximumFractionDigits:d}):'-';
-      const showToast=msg=>{const t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.classList.remove('hidden');clearTimeout(showToast._t);showToast._t=setTimeout(()=>t.classList.add('hidden'),1800)};
-      const fallbackCopy=text=>{const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');showToast('コピーしました')}catch(_){showToast('コピーできませんでした')}document.body.removeChild(ta)};
-      const copyText=text=>{if(!text)return;if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(()=>showToast('コピーしました')).catch(()=>fallbackCopy(text))}else{fallbackCopy(text)}};
-      let dilutionMode='source',blendMode='mix',extraCounter=0;
-      const extraList=document.getElementById('extra-sources-list'),customBottlesList=document.getElementById('custom-bottles-list');
-      const getAuto=()=>document.querySelector('input[name="autoSource"]:checked')?.value||'src1';
-      const syncPills=()=>{const k=getAuto();document.querySelectorAll('[data-auto-target]').forEach(p=>p.classList.toggle('active',p.dataset.autoTarget===k))};
-      const addExtra=(vol=0,abv=35)=>{if(extraList.querySelectorAll('.extra-row').length>=3)return;const k='extra_'+(++extraCounter),row=document.createElement('div');row.className='extra-row';row.dataset.key=k;row.innerHTML=`<input type="number" inputmode="decimal" step="any" min="0" class="ex-vol" placeholder="量(mL)" value="${vol}" /><input type="number" inputmode="decimal" step="any" min="0" max="100" class="ex-abv" placeholder="度数(%)" value="${abv}" /><label class="auto-pill" data-auto-target="${k}"><input type="radio" name="autoSource" value="${k}" /> 自動</label><button type="button" class="icon-btn ex-del">×</button>`;row.querySelector('.ex-del').addEventListener('click',()=>{const was=getAuto()===k;row.remove();if(was)document.getElementById('auto-src1').checked=true;calcDilution()});extraList.appendChild(row);calcDilution()};
-      const addBottle=(ml=500,cnt=0)=>{const row=document.createElement('div');row.className='custom-bottle-row';row.innerHTML=`<input type="number" inputmode="decimal" step="any" min="1" class="cb-ml" placeholder="容量(mL)" value="${ml}" /><input type="number" inputmode="numeric" step="1" min="0" class="cb-count" placeholder="本数" value="${cnt}" /><button type="button" class="icon-btn cb-del">×</button>`;row.querySelector('.cb-del').addEventListener('click',()=>{row.remove();calcDilution()});customBottlesList.appendChild(row);calcDilution()};
-      const getCustomVol=()=>Array.from(customBottlesList.querySelectorAll('.custom-bottle-row')).reduce((s,r)=>{const ml=parseFloat(r.querySelector('.cb-ml')?.value),c=parseFloat(r.querySelector('.cb-count')?.value);return s+(Number.isFinite(ml)&&ml>0&&Number.isFinite(c)&&c>0?ml*c:0)},0);
-      const renderLines=(id,lines)=>{document.getElementById(id).innerHTML=lines.map(([k,v])=>`<div class="result-line"><span>${k}</span><span class="result-val">${v}</span></div>`).join('')};
-      const calcDilution=()=>{syncPills();const abv1=num('dil-abv1'),tAbv=num('dil-target-abv'),rows=Array.from(extraList.querySelectorAll('.extra-row')).map(r=>({key:r.dataset.key,el:r.querySelector('.ex-vol'),vol:parseFloat(r.querySelector('.ex-vol')?.value)||0,abv:parseFloat(r.querySelector('.ex-abv')?.value)||0}));if(dilutionMode==='source'){const vol1=num('dil-vol1'),exAlc=rows.reduce((s,r)=>s+r.vol*(r.abv/100),0),tVol=tAbv>0?(vol1*(abv1/100)+exAlc)/(tAbv/100):0,exVol=rows.reduce((s,r)=>s+r.vol,0);renderLines('dilution-result',[['原酒1 量',fmt(vol1)+' mL'],['追加原酒 合計',fmt(exVol)+' mL'],['加える水',fmt(Math.max(0,tVol-vol1-exVol))+' mL'],['仕上がり総量',fmt(tVol)+' mL']]);return}let tVol=dilutionMode==='target'?num('dil-target-vol'):num('dil-b720')*720+num('dil-b1800')*1800+getCustomVol();const reqAlc=tVol*(tAbv/100),autoKey=getAuto();let vol1=num('dil-vol1'),fixAlc=0,fixVol=0;if(autoKey!=='src1'){fixAlc+=vol1*(abv1/100);fixVol+=vol1}rows.forEach(r=>{if(r.key!==autoKey){fixAlc+=r.vol*(r.abv/100);fixVol+=r.vol}});const remAlc=Math.max(0,reqAlc-fixAlc),lines=[];if(dilutionMode==='bottles')lines.push(['瓶の総容量',fmt(tVol,0)+' mL']);if(autoKey==='src1'){vol1=abv1>0?remAlc/(abv1/100):0;lines.push(['必要 原酒1（自動）',fmt(vol1)+' mL'])}else lines.push(['原酒1 量',fmt(vol1)+' mL']);rows.forEach((r,i)=>{if(r.key===autoKey){const n=r.abv>0?remAlc/(r.abv/100):0;if(r.el)r.el.value=n?n.toFixed(1):'0';fixVol+=n;lines.push(['必要 他原酒'+(i+1)+'（自動）',fmt(n)+' mL'])}else lines.push(['他原酒'+(i+1)+' 量',fmt(r.vol)+' mL'])});lines.push(['加える水',fmt(Math.max(0,tVol-fixVol))+' mL'],['目標総量',fmt(tVol)+' mL']);renderLines('dilution-result',lines)};
-      const calcBlend=()=>{const isD=document.getElementById('distill-toggle').checked;document.getElementById('blend-normal-inputs').classList.toggle('hidden',isD);document.getElementById('distill-inputs').classList.toggle('hidden',!isD);document.getElementById('blend-target-abv-field').classList.toggle('hidden',blendMode!=='reverseVol');if(isD){const v1=num('dist-v1'),a1=num('dist-a1'),v2=num('dist-v2'),a2=num('dist-a2'),v3=num('dist-v3'),a3=num('dist-a3'),sV=v1+v2+v3,sAlc=v1*(a1/100)+v2*(a2/100)+v3*(a3/100),avg=sV>0?(sAlc/sV)*100:0,tv=document.getElementById('dist-total-vol'),ta=document.getElementById('dist-total-abv');if(tv&&document.activeElement!==tv)tv.value=sV.toFixed(0);if(ta&&document.activeElement!==ta)ta.value=avg.toFixed(1);renderLines('blend-result',[['1〜3回目 累計量',fmt(sV)+' mL'],['1〜3回目 累計度数',fmt(avg)+' %'],['総アルコール量',fmt(sAlc)+' mL']]);return}const v1=num('blend-v1'),a1=num('blend-a1'),v2=num('blend-v2'),a2=num('blend-a2'),tA=num('blend-target-abv');if(blendMode==='mix'){const tV=v1+v2;renderLines('blend-result',[['ブレンド後 総量',fmt(tV)+' mL'],['ブレンド後 度数',fmt(tV>0?(v1*a1+v2*a2)/tV:0)+' %']])}else if(blendMode==='reverseAbv'){renderLines('blend-result',[['加えた酒（酒B）の逆算度数',fmt(Math.max(0,v2>0?((v1+v2)*a1-v1*a1)/v2:0))+' %']])}else{const d=a2-tA;renderLines('blend-result',[['目標度数にする必要 酒B量',fmt(Math.max(0,d!==0?(v1*(tA-a1))/d:0))+' mL']])}};
-      const collect=id=>Array.from(document.querySelectorAll('#'+id+' .result-line')).map(r=>r.children[0].textContent+': '+r.children[1].textContent).join('\n');
-      document.querySelectorAll('[data-main-tab]').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.mainTab;document.querySelectorAll('[data-main-tab]').forEach(x=>x.classList.toggle('active',x===b));document.getElementById('panel-dilution').classList.toggle('hidden',t!=='dilution');document.getElementById('panel-blend').classList.toggle('hidden',t!=='blend')}));
-      document.querySelectorAll('[data-dilution-mode]').forEach(b=>b.addEventListener('click',()=>{dilutionMode=b.dataset.dilutionMode;document.querySelectorAll('[data-dilution-mode]').forEach(x=>x.classList.toggle('active',x===b));document.getElementById('dil-mode-source').classList.toggle('hidden',dilutionMode!=='source');document.getElementById('dil-mode-target').classList.toggle('hidden',dilutionMode!=='target');document.getElementById('dil-mode-bottles').classList.toggle('hidden',dilutionMode!=='bottles');calcDilution()}));
-      document.querySelectorAll('[data-blend-mode]').forEach(b=>b.addEventListener('click',()=>{blendMode=b.dataset.blendMode;document.querySelectorAll('[data-blend-mode]').forEach(x=>x.classList.toggle('active',x===b));calcBlend()}));
-      document.getElementById('add-extra-source-btn').addEventListener('click',()=>addExtra(0,35));
-      document.getElementById('add-custom-bottle-btn').addEventListener('click',()=>addBottle(500,1));
-      ['panel-dilution','panel-blend'].forEach(id=>{const el=document.getElementById(id);const fn=id==='panel-dilution'?calcDilution:calcBlend;el.addEventListener('input',fn);el.addEventListener('change',fn)});
-      document.getElementById('copy-dilution-btn').addEventListener('click',()=>copyText(collect('dilution-result')));
-      document.getElementById('copy-blend-btn').addEventListener('click',()=>copyText(collect('blend-result')));
-      document.getElementById('reset-dilution-btn').addEventListener('click',()=>{['dil-abv1=44.0','dil-target-abv=25.0','dil-vol1=1000','dil-target-vol=1800','dil-b720=0','dil-b1800=1'].forEach(p=>{const[k,v]=p.split('=');document.getElementById(k).value=v});extraList.innerHTML='';customBottlesList.innerHTML='';document.getElementById('auto-src1').checked=true;calcDilution()});
-      document.getElementById('reset-blend-btn').addEventListener('click',()=>{['blend-v1=1000','blend-a1=25','blend-v2=500','blend-a2=40','blend-target-abv=30'].forEach(p=>{const[k,v]=p.split('=');document.getElementById(k).value=v});document.getElementById('distill-toggle').checked=false;calcBlend()});
-      calcDilution();calcBlend();
-    })();
-  </script>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="ja"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta charset="UTF-8" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;title&gt;<span class="s1">焼酎</span> <span class="s1">加水・ブレンド・蒸留</span> <span class="s1">双方向計算</span>&lt;/title&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23111111'/%3E%3Cpath d='M90 28 C90 28 42 88 42 118 C42 144.5 63.5 164 90 164 C116.5 164 138 144.5 138 118 C138 88 90 28 90 28 Z' fill='%23ffffff'/%3E%3C/svg%3E" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23111111'/%3E%3Cpath d='M90 28 C90 28 42 88 42 118 C42 144.5 63.5 164 90 164 C116.5 164 138 144.5 138 118 C138 88 90 28 90 28 Z' fill='%23ffffff'/%3E%3C/svg%3E" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>:root {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--bg: #f6f7f8;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--surface: #ffffff;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--surface-subtle: #f0f2f4;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--text: #14171a;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--muted: #5c6570;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--border: #d7dde3;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--accent: #14171a;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--accent-text: #ffffff;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--radius: 12px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>* { box-sizing: border-box; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>html, body {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin: 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: var(--bg);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>-webkit-text-size-adjust: 100%;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.app {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>max-width: 680px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin: 0 auto;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 16px 14px 48px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>header {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 14px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>h1 {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin: 0 0 4px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 20px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: 0.02em;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.subtitle {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin: 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 13px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.main-tabs {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: grid;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>grid-template-columns: repeat(2, 1fr);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 12px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.tab-btn, .sub-btn, .btn {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 10px 12px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 15px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>min-height: 44px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.tab-btn.active, .sub-btn.active, .btn.primary {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: var(--accent);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--accent-text);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-color: var(--accent);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.sub-tabs {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: grid;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>grid-template-columns: repeat(3, 1fr);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 6px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 12px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.sub-btn {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 13px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 8px 6px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>min-height: 40px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.card {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-radius: var(--radius);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 14px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 12px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.card-title {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin: 0 0 10px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 15px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.grid-2 {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: grid;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>grid-template-columns: repeat(2, minmax(0, 1fr));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.field {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>flex-direction: column;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 4px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.field label {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 12px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>input[type="number"] {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>min-width: 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 16px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 10px 12px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>input[readonly] {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface-subtle);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.extra-row, .custom-bottle-row {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: grid;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 6px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.custom-bottle-row {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.auto-pill {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: inline-flex;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 4px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 12px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 8px 10px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>white-space: nowrap;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.auto-pill.active {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: var(--accent);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--accent-text);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-color: var(--accent);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.icon-btn {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 8px 10px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 14px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>min-height: 40px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.result-box {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface-subtle);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 12px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-top: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.result-line {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>justify-content: space-between;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 5px 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-bottom: 1px dashed var(--border);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 14px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.result-line:last-child {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-bottom: none;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.result-val {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>text-align: right;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.toggle-row {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>justify-content: space-between;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 10px 12px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: var(--surface-subtle);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 12px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 14px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.actions {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>flex-wrap: wrap;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-top: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.note {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin: 8px 0 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 12px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.hidden { display: none !important; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.toast {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>position: fixed;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>left: 50%;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>bottom: 20px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>transform: translateX(-50%);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: var(--accent);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--accent-text);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 10px 16px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 999px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 13px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>z-index: 999;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="app"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;header&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;h1&gt;<span class="s1">焼酎</span> <span class="s1">加水・ブレンド・蒸留</span> <span class="s1">双方向計算</span>&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;p class="subtitle"&gt;<span class="s1">原酒に加水し、目標度数へ調整する単一</span>HTML<span class="s1">計算ツール</span>&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/header&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="main-tabs" role="tablist"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button type="button" class="tab-btn active" data-main-tab="dilution"&gt;<span class="s1">加水計算</span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button type="button" class="tab-btn" data-main-tab="blend"&gt;<span class="s1">ブレンド計算</span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- <span class="s1">加水計算</span> --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;section id="panel-dilution"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="sub-tabs"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button type="button" class="sub-btn active" data-dilution-mode="source"&gt;<span class="s1">原酒量から</span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button type="button" class="sub-btn" data-dilution-mode="target"&gt;<span class="s1">目標量から</span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button type="button" class="sub-btn" data-dilution-mode="bottles"&gt;<span class="s1">瓶の本数から</span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;h2 class="card-title"&gt;<span class="s1">基本条件</span>&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="grid-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="field"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;label for="dil-abv1"&gt;<span class="s1">原酒</span>1 <span class="s1">度数</span> (%)&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input id="dil-abv1" type="number" inputmode="decimal" step="any" min="0" max="100" value="44.0" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="field"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;label for="dil-target-abv"&gt;<span class="s1">目標度数</span> (%)&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input id="dil-target-abv" type="number" inputmode="decimal" step="any" min="0.1" max="99.9" value="25.0" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="dil-mode-source" class="field"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;label for="dil-vol1"&gt;<span class="s1">原酒</span>1 <span class="s1">量</span> (mL)&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;input id="dil-vol1" type="number" inputmode="decimal" step="any" min="0" value="1000" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="dil-mode-target" class="field hidden"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;label for="dil-target-vol"&gt;<span class="s1">目標総量</span> (mL)&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;input id="dil-target-vol" type="number" inputmode="decimal" step="any" min="0" value="1800" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="dil-mode-bottles" class="hidden"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="grid-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="field"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label for="dil-b720"&gt;720mL<span class="s1">瓶</span> <span class="s1">本数</span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input id="dil-b720" type="number" inputmode="numeric" step="1" min="0" value="0" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="field"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label for="dil-b1800"&gt;1800mL<span class="s1">瓶</span> <span class="s1">本数</span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input id="dil-b1800" type="number" inputmode="numeric" step="1" min="0" value="1" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div id="custom-bottles-list"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="actions"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button type="button" class="btn" id="add-custom-bottle-btn"&gt;<span class="s1">＋</span> <span class="s1">他の容量の瓶を追加</span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="field"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="auto-pill" id="auto-src1-pill" data-auto-target="src1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input type="radio" name="autoSource" id="auto-src1" value="src1" checked /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;label for="auto-src1" style="margin:0;cursor:pointer;"&gt;<span class="s1">原酒</span>1<span class="s1">を自動逆算</span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="extra-sources-list"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="actions"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button type="button" class="btn" id="add-extra-source-btn"&gt;<span class="s1">＋</span> <span class="s1">他原酒を追加（最大</span>3<span class="s1">種）</span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p3"><span class="s2"><span class="Apple-converted-space">        </span>&lt;p class="note"&gt;</span>「目標量から」「瓶の本数から」では、自動逆算対象（原酒<span class="s2">1</span>または追加原酒）を切り替えて双方向計算できます。<span class="s2">&lt;/p&gt;</span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;h2 class="card-title"&gt;<span class="s1">加水計算結果</span>&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="result-box" id="dilution-result"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="actions"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button type="button" class="btn primary" id="copy-dilution-btn"&gt;<span class="s1">結果をコピー</span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button type="button" class="btn" id="reset-dilution-btn"&gt;<span class="s1">リセット</span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- <span class="s1">ブレンド計算</span> --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;section id="panel-blend" class="hidden"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="sub-tabs"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button type="button" class="sub-btn active" data-blend-mode="mix"&gt;<span class="s1">ブレンド後度数</span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button type="button" class="sub-btn" data-blend-mode="reverseAbv"&gt;<span class="s1">加えた酒の度数逆算</span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button type="button" class="sub-btn" data-blend-mode="reverseVol"&gt;<span class="s1">目標度数の追加量逆算</span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="toggle-row"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span&gt;<span class="s1">蒸留モード（</span>1<span class="s1">〜</span>3<span class="s1">回目</span> <span class="s1">累計・単回</span> <span class="s1">双方向）</span>&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="checkbox" id="distill-toggle" style="width:20px;height:20px;" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="blend-normal-inputs"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="grid-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="field"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label for="blend-v1"&gt;<span class="s1">酒</span>A <span class="s1">量</span> (mL)&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input id="blend-v1" type="number" inputmode="decimal" step="any" min="0" value="1000" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="field"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label for="blend-a1"&gt;<span class="s1">酒</span>A <span class="s1">度数</span> (%)&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input id="blend-a1" type="number" inputmode="decimal" step="any" min="0" max="100" value="25" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="field"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label for="blend-v2"&gt;<span class="s1">酒</span>B <span class="s1">量</span> (mL)&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input id="blend-v2" type="number" inputmode="decimal" step="any" min="0" value="500" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="field"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label for="blend-a2"&gt;<span class="s1">酒</span>B <span class="s1">度数</span> (%)&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input id="blend-a2" type="number" inputmode="decimal" step="any" min="0" max="100" value="40" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="field hidden" id="blend-target-abv-field"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;label for="blend-target-abv"&gt;<span class="s1">目標ブレンド度数</span> (%)&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input id="blend-target-abv" type="number" inputmode="decimal" step="any" min="0.1" max="99.9" value="30" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="distill-inputs" class="hidden"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;h3 class="card-title"&gt;<span class="s1">上段：累計・累計度数</span>&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="grid-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="field"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label for="dist-total-vol"&gt;<span class="s1">累計量</span> (mL)&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input id="dist-total-vol" type="number" inputmode="decimal" step="any" min="0" value="3000" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="field"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label for="dist-total-abv"&gt;<span class="s1">累計度数</span> (%)&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input id="dist-total-abv" type="number" inputmode="decimal" step="any" min="0" max="100" value="35" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="grid-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="field"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label for="dist-v1"&gt;1<span class="s1">回目</span> <span class="s1">量</span> (mL)&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input id="dist-v1" type="number" inputmode="decimal" step="any" min="0" value="1000" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="field"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label for="dist-a1"&gt;1<span class="s1">回目</span> <span class="s1">度数</span> (%)&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input id="dist-a1" type="number" inputmode="decimal" step="any" min="0" max="100" value="40" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;h3 class="card-title"&gt;<span class="s1">下段：</span>2<span class="s1">・</span>3<span class="s1">回目の量と度数</span>&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="grid-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="field"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label for="dist-v2"&gt;2<span class="s1">回目</span> <span class="s1">量</span> (mL)&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input id="dist-v2" type="number" inputmode="decimal" step="any" min="0" value="1000" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="field"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label for="dist-a2"&gt;2<span class="s1">回目</span> <span class="s1">度数</span> (%)&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input id="dist-a2" type="number" inputmode="decimal" step="any" min="0" max="100" value="35" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="field"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label for="dist-v3"&gt;3<span class="s1">回目</span> <span class="s1">量</span> (mL)&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input id="dist-v3" type="number" inputmode="decimal" step="any" min="0" value="1000" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="field"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label for="dist-a3"&gt;3<span class="s1">回目</span> <span class="s1">度数</span> (%)&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input id="dist-a3" type="number" inputmode="decimal" step="any" min="0" max="100" value="30" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="result-box" id="blend-result"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="actions"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button type="button" class="btn primary" id="copy-blend-btn"&gt;<span class="s1">結果をコピー</span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button type="button" class="btn" id="reset-blend-btn"&gt;<span class="s1">リセット</span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/section&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="toast" class="toast hidden"&gt;&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>(function () {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>'use strict';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>function num(id) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const el = document.getElementById(id);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (!el) return 0;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const v = parseFloat(el.value);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return Number.isFinite(v) &amp;&amp; v &gt;= 0 ? v : 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>function fmt(n, digits = 1) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (!Number.isFinite(n)) return '-';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return n.toLocaleString('ja-JP', {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>minimumFractionDigits: digits,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>maximumFractionDigits: digits</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>function showToast(msg) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const toast = document.getElementById('toast');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (!toast) return;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>toast.textContent = msg;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>toast.classList.remove('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>clearTimeout(showToast._t);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>showToast._t = setTimeout(() =&gt; toast.classList.add('hidden'), 1800);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>function copyText(text) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (!text) return;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (navigator.clipboard &amp;&amp; window.isSecureContext) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>navigator.clipboard.writeText(text)</p>
+<p class="p1"><span class="Apple-converted-space">            </span>.then(() =&gt; showToast('<span class="s1">コピーしました</span>'))</p>
+<p class="p1"><span class="Apple-converted-space">            </span>.catch(() =&gt; fallbackCopy(text));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>fallbackCopy(text);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>function fallbackCopy(text) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const ta = document.createElement('textarea');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ta.value = text;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ta.setAttribute('readonly', '');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ta.style.position = 'fixed';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ta.style.opacity = '0';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.body.appendChild(ta);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ta.select();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>document.execCommand('copy');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>showToast('<span class="s1">コピーしました</span>');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} catch (_) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>showToast('<span class="s1">コピーできませんでした</span>');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.body.removeChild(ta);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// <span class="s1">状態</span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>let dilutionMode = 'source';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>let blendMode = 'mix';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>let autoSourceKey = 'src1';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>let extraCounter = 0;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const extraList = document.getElementById('extra-sources-list');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const customBottlesList = document.getElementById('custom-bottles-list');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>function getAutoRadioValue() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const checked = document.querySelector('input[name="autoSource"]:checked');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return checked ? checked.value : 'src1';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>function syncAutoPills() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>autoSourceKey = getAutoRadioValue();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.querySelectorAll('[data-auto-target]').forEach((pill) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const key = pill.getAttribute('data-auto-target');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>pill.classList.toggle('active', key === autoSourceKey);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>function addExtraSource(vol = 0, abv = 35) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const count = extraList.querySelectorAll('.extra-row').length;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (count &gt;= 3) return;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>extraCounter += 1;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const key = 'extra_' + extraCounter;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const row = document.createElement('div');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>row.className = 'extra-row';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>row.dataset.key = key;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>row.innerHTML =</p>
+<p class="p1"><span class="Apple-converted-space">          </span>'&lt;input type="number" inputmode="decimal" step="any" min="0" class="ex-vol" placeholder="<span class="s1">量</span>(mL)" value="' + vol + '" /&gt;' +</p>
+<p class="p1"><span class="Apple-converted-space">          </span>'&lt;input type="number" inputmode="decimal" step="any" min="0" max="100" class="ex-abv" placeholder="<span class="s1">度数</span>(%)" value="' + abv + '" /&gt;' +</p>
+<p class="p1"><span class="Apple-converted-space">          </span>'&lt;label class="auto-pill" data-auto-target="' + key + '"&gt;' +</p>
+<p class="p1"><span class="Apple-converted-space">            </span>'&lt;input type="radio" name="autoSource" value="' + key + '" /&gt; <span class="s1">自動</span>' +</p>
+<p class="p1"><span class="Apple-converted-space">          </span>'&lt;/label&gt;' +</p>
+<p class="p1"><span class="Apple-converted-space">          </span>'&lt;button type="button" class="icon-btn ex-del" aria-label="<span class="s1">削除</span>"&gt;×&lt;/button&gt;';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>row.querySelector('.ex-del').addEventListener('click', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const wasAuto = getAutoRadioValue() === key;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>row.remove();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (wasAuto) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const firstRadio = document.getElementById('auto-src1');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (firstRadio) firstRadio.checked = true;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>syncAutoPills();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>calcDilution();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>extraList.appendChild(row);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>syncAutoPills();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>calcDilution();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>function addCustomBottleRow(ml = 500, count = 0) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const row = document.createElement('div');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>row.className = 'custom-bottle-row';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>row.innerHTML =</p>
+<p class="p1"><span class="Apple-converted-space">          </span>'&lt;input type="number" inputmode="decimal" step="any" min="1" class="cb-ml" placeholder="<span class="s1">容量</span>(mL)" value="' + ml + '" /&gt;' +</p>
+<p class="p1"><span class="Apple-converted-space">          </span>'&lt;input type="number" inputmode="numeric" step="1" min="0" class="cb-count" placeholder="<span class="s1">本数</span>" value="' + count + '" /&gt;' +</p>
+<p class="p1"><span class="Apple-converted-space">          </span>'&lt;button type="button" class="icon-btn cb-del" aria-label="<span class="s1">削除</span>"&gt;×&lt;/button&gt;';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>row.querySelector('.cb-del').addEventListener('click', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>row.remove();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>calcDilution();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>customBottlesList.appendChild(row);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>calcDilution();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>function getCustomBottlesVolume() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>let total = 0;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>customBottlesList.querySelectorAll('.custom-bottle-row').forEach((row) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const ml = parseFloat(row.querySelector('.cb-ml')?.value);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const cnt = parseFloat(row.querySelector('.cb-count')?.value);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (Number.isFinite(ml) &amp;&amp; ml &gt; 0 &amp;&amp; Number.isFinite(cnt) &amp;&amp; cnt &gt; 0) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>total += ml * cnt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return total;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>function calcDilution() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>syncAutoPills();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const abv1 = num('dil-abv1');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const targetAbv = num('dil-target-abv');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const rows = Array.from(extraList.querySelectorAll('.extra-row')).map((row) =&gt; ({</p>
+<p class="p1"><span class="Apple-converted-space">          </span>key: row.dataset.key,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>elVol: row.querySelector('.ex-vol'),</p>
+<p class="p1"><span class="Apple-converted-space">          </span>vol: parseFloat(row.querySelector('.ex-vol')?.value) || 0,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>abv: parseFloat(row.querySelector('.ex-abv')?.value) || 0</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}));</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>let targetVol = 0;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>let bottleSummary = '';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (dilutionMode === 'source') {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const vol1 = num('dil-vol1');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const extraAlcohol = rows.reduce((s, r) =&gt; s + r.vol * (r.abv / 100), 0);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const totalAlcohol = vol1 * (abv1 / 100) + extraAlcohol;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>targetVol = targetAbv &gt; 0 ? totalAlcohol / (targetAbv / 100) : 0;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const extraVol = rows.reduce((s, r) =&gt; s + r.vol, 0);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const water = Math.max(0, targetVol - vol1 - extraVol);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>renderDilutionResult([</p>
+<p class="p1"><span class="Apple-converted-space">            </span>['<span class="s1">原酒</span>1 <span class="s1">量</span>', fmt(vol1, 1) + ' mL'],</p>
+<p class="p1"><span class="Apple-converted-space">            </span>['<span class="s1">追加原酒</span> <span class="s1">合計</span>', fmt(extraVol, 1) + ' mL'],</p>
+<p class="p1"><span class="Apple-converted-space">            </span>['<span class="s1">加える水</span>', fmt(water, 1) + ' mL'],</p>
+<p class="p1"><span class="Apple-converted-space">            </span>['<span class="s1">仕上がり総量</span>', fmt(targetVol, 1) + ' mL']</p>
+<p class="p1"><span class="Apple-converted-space">          </span>]);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (dilutionMode === 'target') {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>targetVol = num('dil-target-vol');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const b720 = num('dil-b720');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const b1800 = num('dil-b1800');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const customMl = getCustomBottlesVolume();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>targetVol = b720 * 720 + b1800 * 1800 + customMl;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>bottleSummary = '<span class="s1">瓶合計</span> ' + fmt(targetVol, 0) + ' mL';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const requiredAlcohol = targetVol * (targetAbv / 100);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const autoKey = getAutoRadioValue();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>let vol1 = num('dil-vol1');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>let fixedAlcohol = 0;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>let fixedVol = 0;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (autoKey !== 'src1') {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>fixedAlcohol += vol1 * (abv1 / 100);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>fixedVol += vol1;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>rows.forEach((r) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (r.key !== autoKey) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>fixedAlcohol += r.vol * (r.abv / 100);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>fixedVol += r.vol;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const remainAlcohol = Math.max(0, requiredAlcohol - fixedAlcohol);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const lines = [];</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (bottleSummary) lines.push(['<span class="s1">瓶の総容量</span>', bottleSummary]);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (autoKey === 'src1') {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>vol1 = abv1 &gt; 0 ? remainAlcohol / (abv1 / 100) : 0;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>lines.push(['<span class="s1">必要</span> <span class="s1">原酒</span>1<span class="s1">（自動）</span>', fmt(vol1, 1) + ' mL']);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>lines.push(['<span class="s1">原酒</span>1 <span class="s1">量</span>', fmt(vol1, 1) + ' mL']);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>rows.forEach((r, idx) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (r.key === autoKey) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const needed = r.abv &gt; 0 ? remainAlcohol / (r.abv / 100) : 0;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (r.elVol) r.elVol.value = needed ? needed.toFixed(1) : '0';</p>
+<p class="p1"><span class="Apple-converted-space">            </span>fixedVol += needed;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>lines.push(['<span class="s1">必要</span> <span class="s1">他原酒</span>' + (idx + 1) + '<span class="s1">（自動）</span>', fmt(needed, 1) + ' mL']);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>lines.push(['<span class="s1">他原酒</span>' + (idx + 1) + ' <span class="s1">量</span>', fmt(r.vol, 1) + ' mL']);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const water = Math.max(0, targetVol - fixedVol);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>lines.push(['<span class="s1">加える水</span>', fmt(water, 1) + ' mL']);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>lines.push(['<span class="s1">目標総量</span>', fmt(targetVol, 1) + ' mL']);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>renderDilutionResult(lines);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>function renderDilutionResult(lines) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const box = document.getElementById('dilution-result');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>box.innerHTML = lines.map(([k, v]) =&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>'&lt;div class="result-line"&gt;&lt;span&gt;' + k + '&lt;/span&gt;&lt;span class="result-val"&gt;' + v + '&lt;/span&gt;&lt;/div&gt;'</p>
+<p class="p1"><span class="Apple-converted-space">        </span>).join('');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>function calcBlend() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const isDistill = document.getElementById('distill-toggle').checked;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('blend-normal-inputs').classList.toggle('hidden', isDistill);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('distill-inputs').classList.toggle('hidden', !isDistill);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('blend-target-abv-field').classList.toggle('hidden', blendMode !== 'reverseVol');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (isDistill) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const v1 = num('dist-v1'), a1 = num('dist-a1');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const v2 = num('dist-v2'), a2 = num('dist-a2');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const v3 = num('dist-v3'), a3 = num('dist-a3');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const sumV = v1 + v2 + v3;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const sumAlc = v1 * (a1 / 100) + v2 * (a2 / 100) + v3 * (a3 / 100);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const avgAbv = sumV &gt; 0 ? (sumAlc / sumV) * 100 : 0;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const totalVolEl = document.getElementById('dist-total-vol');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const totalAbvEl = document.getElementById('dist-total-abv');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (totalVolEl &amp;&amp; document.activeElement !== totalVolEl) totalVolEl.value = sumV.toFixed(0);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (totalAbvEl &amp;&amp; document.activeElement !== totalAbvEl) totalAbvEl.value = avgAbv.toFixed(1);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>renderBlendResult([</p>
+<p class="p1"><span class="Apple-converted-space">            </span>['1<span class="s1">〜</span>3<span class="s1">回目</span> <span class="s1">累計量</span>', fmt(sumV, 1) + ' mL'],</p>
+<p class="p1"><span class="Apple-converted-space">            </span>['1<span class="s1">〜</span>3<span class="s1">回目</span> <span class="s1">累計度数</span>', fmt(avgAbv, 1) + ' %'],</p>
+<p class="p1"><span class="Apple-converted-space">            </span>['<span class="s1">総アルコール量</span>', fmt(sumAlc, 1) + ' mL']</p>
+<p class="p1"><span class="Apple-converted-space">          </span>]);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const v1 = num('blend-v1'), a1 = num('blend-a1');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const v2 = num('blend-v2'), a2 = num('blend-a2');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const targetAbv = num('blend-target-abv');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (blendMode === 'mix') {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const totalV = v1 + v2;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const mixAbv = totalV &gt; 0 ? ((v1 * a1 + v2 * a2) / totalV) : 0;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>renderBlendResult([</p>
+<p class="p1"><span class="Apple-converted-space">            </span>['<span class="s1">ブレンド後</span> <span class="s1">総量</span>', fmt(totalV, 1) + ' mL'],</p>
+<p class="p1"><span class="Apple-converted-space">            </span>['<span class="s1">ブレンド後</span> <span class="s1">度数</span>', fmt(mixAbv, 1) + ' %']</p>
+<p class="p1"><span class="Apple-converted-space">          </span>]);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else if (blendMode === 'reverseAbv') {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const revAbv = v2 &gt; 0 ? ((v1 + v2) * a1 - v1 * a1) / v2 : 0;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>renderBlendResult([</p>
+<p class="p1"><span class="Apple-converted-space">            </span>['<span class="s1">加えた酒（酒</span>B<span class="s1">）の逆算度数</span>', fmt(Math.max(0, revAbv), 1) + ' %']</p>
+<p class="p1"><span class="Apple-converted-space">          </span>]);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const denom = a2 - targetAbv;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const neededV2 = denom !== 0 ? (v1 * (targetAbv - a1)) / denom : 0;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>renderBlendResult([</p>
+<p class="p1"><span class="Apple-converted-space">            </span>['<span class="s1">目標度数にする必要</span> <span class="s1">酒</span>B<span class="s1">量</span>', fmt(Math.max(0, neededV2), 1) + ' mL']</p>
+<p class="p1"><span class="Apple-converted-space">          </span>]);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>function renderBlendResult(lines) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const box = document.getElementById('blend-result');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>box.innerHTML = lines.map(([k, v]) =&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>'&lt;div class="result-line"&gt;&lt;span&gt;' + k + '&lt;/span&gt;&lt;span class="result-val"&gt;' + v + '&lt;/span&gt;&lt;/div&gt;'</p>
+<p class="p1"><span class="Apple-converted-space">        </span>).join('');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>function collectResultText(containerId) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return Array.from(document.querySelectorAll('#' + containerId + ' .result-line'))</p>
+<p class="p1"><span class="Apple-converted-space">          </span>.map((row) =&gt; row.children[0].textContent + ': ' + row.children[1].textContent)</p>
+<p class="p1"><span class="Apple-converted-space">          </span>.join('\n');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// <span class="s1">イベント登録</span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.querySelectorAll('[data-main-tab]').forEach((btn) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>btn.addEventListener('click', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const tab = btn.dataset.mainTab;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>document.querySelectorAll('[data-main-tab]').forEach((b) =&gt; b.classList.toggle('active', b === btn));</p>
+<p class="p1"><span class="Apple-converted-space">          </span>document.getElementById('panel-dilution').classList.toggle('hidden', tab !== 'dilution');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>document.getElementById('panel-blend').classList.toggle('hidden', tab !== 'blend');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.querySelectorAll('[data-dilution-mode]').forEach((btn) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>btn.addEventListener('click', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>dilutionMode = btn.dataset.dilutionMode;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>document.querySelectorAll('[data-dilution-mode]').forEach((b) =&gt; b.classList.toggle('active', b === btn));</p>
+<p class="p1"><span class="Apple-converted-space">          </span>document.getElementById('dil-mode-source').classList.toggle('hidden', dilutionMode !== 'source');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>document.getElementById('dil-mode-target').classList.toggle('hidden', dilutionMode !== 'target');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>document.getElementById('dil-mode-bottles').classList.toggle('hidden', dilutionMode !== 'bottles');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>calcDilution();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.querySelectorAll('[data-blend-mode]').forEach((btn) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>btn.addEventListener('click', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>blendMode = btn.dataset.blendMode;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>document.querySelectorAll('[data-blend-mode]').forEach((b) =&gt; b.classList.toggle('active', b === btn));</p>
+<p class="p1"><span class="Apple-converted-space">          </span>calcBlend();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('add-extra-source-btn').addEventListener('click', () =&gt; addExtraSource(0, 35));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('add-custom-bottle-btn').addEventListener('click', () =&gt; addCustomBottleRow(500, 1));</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('panel-dilution').addEventListener('input', calcDilution);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('panel-dilution').addEventListener('change', calcDilution);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('panel-blend').addEventListener('input', calcBlend);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('panel-blend').addEventListener('change', calcBlend);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('copy-dilution-btn').addEventListener('click', () =&gt; copyText(collectResultText('dilution-result')));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('copy-blend-btn').addEventListener('click', () =&gt; copyText(collectResultText('blend-result')));</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('reset-dilution-btn').addEventListener('click', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('dil-abv1').value = '44.0';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('dil-target-abv').value = '25.0';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('dil-vol1').value = '1000';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('dil-target-vol').value = '1800';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('dil-b720').value = '0';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('dil-b1800').value = '1';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>extraList.innerHTML = '';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>customBottlesList.innerHTML = '';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('auto-src1').checked = true;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>calcDilution();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('reset-blend-btn').addEventListener('click', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('blend-v1').value = '1000';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('blend-a1').value = '25';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('blend-v2').value = '500';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('blend-a2').value = '40';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('blend-target-abv').value = '30';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('distill-toggle').checked = false;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>calcBlend();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>calcDilution();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>calcBlend();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>})();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/script&gt;</p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
 </body>
 </html>
